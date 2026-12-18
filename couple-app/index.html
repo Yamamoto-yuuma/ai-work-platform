@@ -147,6 +147,32 @@ details.ev summary::-webkit-details-marker{display:none}
 .steps .late .sub{color:var(--over)}
 .lock{font-size:12.5px;color:var(--mute);display:flex;gap:6px;align-items:center}.lock svg{width:14px;height:14px}
 
+
+/* speech bubble entry */
+.ask{position:relative;display:flex;align-items:center;gap:10px;width:min(330px,88%);margin:2px auto 4px;padding:12px 14px 12px 12px;border-radius:22px;border:1px solid color-mix(in srgb,var(--hi) 55%,transparent);background:linear-gradient(135deg,rgba(127,246,255,.10),rgba(127,246,255,.02));color:var(--ink);text-align:start;box-shadow:0 0 0 1px rgba(127,246,255,.06) inset,0 0 24px rgba(127,246,255,.12);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:askIn .7s .2s both cubic-bezier(.2,.8,.2,1)}
+.ask::before{content:"";position:absolute;top:-8px;left:50%;width:14px;height:14px;transform:translateX(-50%) rotate(45deg);background:#0a1c22;border-left:1px solid color-mix(in srgb,var(--hi) 55%,transparent);border-top:1px solid color-mix(in srgb,var(--hi) 55%,transparent)}
+.ask::after{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;background:linear-gradient(90deg,transparent 0,rgba(127,246,255,.35) 50%,transparent 100%) no-repeat;background-size:40% 1px;background-position:-60% 0;animation:sweep 3.6s ease-in-out infinite}
+.ask-k{font-family:"Chakra Petch",sans-serif;font-size:11px;letter-spacing:.1em;color:#001214;background:var(--hi);border-radius:8px;padding:3px 7px;box-shadow:0 0 10px var(--hi);flex:none}
+.ask-t{flex:1;font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ask svg{color:var(--hi)}
+.caret{display:inline-block;width:2px;height:1em;margin-left:3px;vertical-align:-2px;background:var(--hi);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+@keyframes sweep{0%{background-position:-60% 0}60%,100%{background-position:160% 0}}
+@keyframes askIn{from{opacity:0;transform:translateY(10px) scale(.96)}}
+/* dive into the globe */
+#warp{position:fixed;inset:0;width:100%;height:100%;z-index:30;pointer-events:none;display:none}
+body.dive #warp{display:block}
+body.dive .orb{transition:transform .75s cubic-bezier(.7,0,.95,.45),filter .75s;transform:scale(7);filter:brightness(1.8)}
+body.dive section[data-v=home]>:not(.hero),body.dive .hero .next,body.dive .bar,body.dive .orb svg{transition:opacity .35s;opacity:0}
+body.dive .tabs{transition:opacity .3s;opacity:0}
+body.emerge .orb{animation:emerge .8s cubic-bezier(.2,.8,.2,1)}
+@keyframes emerge{from{transform:scale(5);opacity:0;filter:brightness(2)}}
+section[data-v=chat].on.enter{animation:chatIn .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes chatIn{from{opacity:0;transform:scale(1.15);filter:blur(10px)}}
+#inner{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0;transition:opacity .8s}
+body[data-v=chat] #inner{opacity:1}
+.chead{display:flex;align-items:center;gap:10px}.chead .sub{font-size:12px}
+@media (prefers-reduced-motion:reduce){.ask,.ask::after,.caret{animation:none}}
 section[data-v=chat].on{display:flex;flex-direction:column;gap:10px;min-height:calc(100dvh - 180px)}
 .msgs{display:grid;gap:12px;align-content:start;flex:1}
 .msg{max-width:86%;padding:10px 14px;border-radius:18px;white-space:pre-wrap;font-size:14.5px}
@@ -189,9 +215,10 @@ section[data-v=chat].on{display:flex;flex-direction:column;gap:10px;min-height:c
  <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></symbol>
 </svg>
 
+<canvas id="inner" aria-hidden="true"></canvas>
+<canvas id="warp" aria-hidden="true"></canvas>
 <header class="bar">
  <h1 id="vt" class="vh">ホーム</h1><span class="sp"></span>
- <span class="dot" id="sync" title="接続中"></span>
  <a class="ib" href="#setup" aria-label="設定"><svg><use href="#i-gear"/></svg></a>
 </header>
 
@@ -206,6 +233,7 @@ section[data-v=chat].on{display:flex;flex-direction:column;gap:10px;min-height:c
 <!-- HOME -->
 <section data-v="home">
  <div class="hero" id="hCount"></div>
+ <button type="button" class="ask" id="askBtn" aria-label="AIに話しかけて登録する"><span class="ask-k">AI</span><span class="ask-t"><span id="askTxt">話しかけて登録する</span><i class="caret"></i></span><svg><use href="#i-chat"/></svg></button>
  <div class="tiles">
   <a class="tile" href="#money"><span class="lbl">今月の二人の支出</span><b id="hShared">¥0</b><span class="sub" id="hBudget"></span></a>
   <a class="tile" href="#tasks"><span class="lbl">買い物リスト</span><b id="hShop">0件</b><span class="sub" id="hReq"></span></a>
@@ -216,6 +244,7 @@ section[data-v=chat].on{display:flex;flex-direction:column;gap:10px;min-height:c
 
 <!-- CHAT -->
 <section data-v="chat">
+ <div class="chead"><span class="tg c">AI</span><span class="sub">どちらの味方もしません。決めるのは二人です</span><span class="sp"></span><a class="ib" href="#home" aria-label="地球儀から出る"><svg><use href="#i-x"/></svg></a></div>
  <div class="msgs" id="chatLog" aria-live="polite"></div>
  <div class="hints" id="hints"></div>
  <form class="composer" id="chatForm">
@@ -593,7 +622,7 @@ function openSheet(id){for(const s of sheets)if(s!==id&&$(s).open)$(s).close();$
 for(const s of sheets)$(s).addEventListener('click',e=>{if(e.target===$(s))$(s).close()});
 $('fab').onclick=()=>{vib();openSheet('shAct')};
 $('shAct').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const g=b.dataset.go;$('shAct').close();
- if(g==='chat'){location.hash='chat';setTimeout(()=>$('chatIn').focus(),50)}
+ if(g==='chat')dive()
  else if(g==='shop'){location.hash='tasks';setTab('shop');setTimeout(()=>$('shopIn').focus(),50)}
  else openForm(g)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)openForm(b.dataset.open)});
@@ -777,9 +806,43 @@ function renderJoin(){const taken=Object.entries(S.members).filter(([i])=>i!==me
  $('joinPick').innerHTML=NAMES.map(n=>`<button class="btn sp" data-nick="${esc(n)}" ${taken.includes(n)?'disabled':''}>${esc(n)}</button>`).join('')}
 $('joinPick').addEventListener('click',e=>{const b=e.target.closest('[data-nick]');if(b&&!b.disabled)put('members',me,{nick:b.dataset.nick,at:Date.now()})});
 
+
+// ---------- dive into the globe (home -> chat) ----------
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const ASKS=['話しかけて登録する',...HINTS.map(h=>'「'+h+'」')];let askI=0;
+setInterval(()=>{if(document.hidden||RM.matches||document.body.dataset.v!=='home')return;const el=$('askTxt');askI=(askI+1)%ASKS.length;el.animate([{opacity:1},{opacity:0}],{duration:200}).onfinish=()=>{el.textContent=ASKS[askI];el.animate([{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:260})}},3400);
+$('askBtn').onclick=()=>{vib();dive()};
+let diving=false;
+function dive(){if(diving)return;const chat=document.querySelector('section[data-v=chat]');
+ const done=()=>{chat.classList.add('enter');setTimeout(()=>chat.classList.remove('enter'),750);setTimeout(()=>$('chatIn').focus({preventScroll:true}),700)};
+ if(RM.matches){location.hash='chat';done();return}
+ diving=true;const orb=document.querySelector('section[data-v=home].on .orb');const r=orb?.getBoundingClientRect();
+ const cx=r?r.left+r.width/2:innerWidth/2,cy=r?r.top+r.height/2:innerHeight*.4;
+ const c=$('warp'),d=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;c.width=W*d;c.height=H*d;const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);
+ if(orb)orb.style.transformOrigin='50% 50%';document.body.classList.add('dive');
+ const N=260,maxR=Math.hypot(W,H),ps=Array.from({length:N},()=>({a:Math.random()*Math.PI*2,r:Math.random()*40+4,v:.4+Math.random()*1.2,s:Math.random()<.2?2:1}));
+ const T=1150,t0=performance.now();let swapped=false;
+ const frame=now=>{const t=Math.min(1,(now-t0)/T);x.clearRect(0,0,W,H);
+  // darkening veil after the zoom
+  x.fillStyle=`rgba(0,0,0,${Math.min(1,Math.max(0,(t-.35)/.25))*(t<.62?1:Math.max(0,1-(t-.62)/.38))})`;x.fillRect(0,0,W,H);
+  // light streaks rushing past
+  const sp=Math.pow(Math.min(t/.62,1),2.6),fade=t<.62?1:Math.max(0,1-(t-.62)/.3);
+  x.strokeStyle='#7ff6ff';x.lineCap='round';
+  for(const p of ps){const r1=p.r+sp*maxR*p.v,r0=r1*(1-.08-sp*.55);x.globalAlpha=Math.min(1,.15+sp)*fade*(p.s>1?1:.6);x.lineWidth=p.s*(.6+sp*1.4);
+   x.beginPath();x.moveTo(cx+Math.cos(p.a)*r0,cy+Math.sin(p.a)*r0);x.lineTo(cx+Math.cos(p.a)*r1,cy+Math.sin(p.a)*r1);x.stroke()}
+  x.globalAlpha=1;
+  // core flash as we pass through the surface
+  const fl=Math.max(0,1-Math.abs(t-.6)/.16);if(fl>0){const g=x.createRadialGradient(cx,cy,0,cx,cy,maxR*.7);g.addColorStop(0,`rgba(230,255,255,${fl*.95})`);g.addColorStop(.35,`rgba(127,246,255,${fl*.5})`);g.addColorStop(1,'rgba(127,246,255,0)');x.fillStyle=g;x.fillRect(0,0,W,H)}
+  if(t>=.6&&!swapped){swapped=true;document.body.classList.remove('dive');if(orb)orb.style.transformOrigin='';location.hash='chat';done()}
+  if(t<1)requestAnimationFrame(frame);else{x.clearRect(0,0,W,H);c.style.display='';diving=false}};
+ c.style.display='block';requestAnimationFrame(frame)}
+
 // ---------- routing ----------
 const VIEWS={home:'ホーム',chat:'チャット',money:'家計簿',tasks:'やること',cal:'カレンダー',setup:'設定'};
+let prevV='';
 function route(){const v=location.hash.slice(1) in VIEWS?location.hash.slice(1):'home';
+ if(prevV==='chat'&&v==='home'&&!RM.matches){document.body.classList.add('emerge');setTimeout(()=>document.body.classList.remove('emerge'),850)}
+ prevV=v;document.body.dataset.v=v;
  for(const s of document.querySelectorAll('section[data-v]'))s.classList.toggle('on',s.dataset.v===v);
  for(const a of document.querySelectorAll('.tabs a'))if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
  $('vt').textContent=v==='home'&&partner()?`${nm(me)} × ${nm(partner())}`:VIEWS[v];
@@ -801,9 +864,20 @@ addEventListener('hashchange',route);route();render();
   for(const q of GP){const[a,b,z]=pr(q);if(z<0)continue;x.globalAlpha=.06+z*.1;x.fillRect(cx+a*R,cx-b*R,1,1)}
   for(const q of P){const[a,b,z]=pr(q);if(z<-.15){x.globalAlpha=.05;x.fillRect(cx+a*R,cx-b*R,1,1);continue}x.globalAlpha=.16+Math.max(0,z)*.6;const s=z>.3?1.7:1.2;x.fillRect(cx+a*R-s/2,cx-b*R-s/2,s,s)}
   x.globalAlpha=.35;x.strokeStyle=hc;x.lineWidth=1;x.beginPath();x.arc(cx,cx,R,0,7);x.stroke();x.globalAlpha=1}
- const loop=t=>{draw(t);raf=requestAnimationFrame(loop)};
- const go=()=>{cancelAnimationFrame(raf);if(rm.matches||document.hidden)requestAnimationFrame(()=>draw(0));else raf=requestAnimationFrame(loop)};
- rm.addEventListener?.('change',go);document.addEventListener('visibilitychange',go);go();window.__globeDraw=()=>{if(rm.matches)draw(0)};
+
+ // seen from inside the globe (chat background)
+ function inner(t){if(document.body.dataset.v!=='chat')return;const c=$('inner'),W=innerWidth,H=innerHeight,d=Math.min(2,devicePixelRatio||1);
+  if(c.width!==Math.round(W*d)||c.height!==Math.round(H*d)){c.width=Math.round(W*d);c.height=Math.round(H*d)}
+  const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,W,H);
+  const cx=W/2,cy=H*.45,f=Math.min(W,H)*.55,rot=t/90000*Math.PI*2,tl=.5+Math.sin(t/23000)*.15,ct=Math.cos(tl),st=Math.sin(tl),cr=Math.cos(rot),sr=Math.sin(rot);
+  const g=x.createRadialGradient(cx,cy,0,cx,cy,Math.max(W,H)*.7);g.addColorStop(0,'rgba(127,246,255,.07)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.fillStyle=hc||'#7ff6ff';
+  const pj=(q,al,s)=>{const[X,Y,Z]=q,x1=X*cr-Z*sr,z1=X*sr+Z*cr,y2=Y*ct-z1*st,z2=Y*st+z1*ct;if(z2>-.12)return;const k=f/-z2,px=cx+x1*k,py=cy-y2*k;if(px<-4||py<-4||px>W+4||py>H+4)return;
+   const e=Math.min(1,1/(-z2)-1);x.globalAlpha=al*(.35+.65*(1-Math.min(1,e*.6)));const z=s*(1+e*.8);x.fillRect(px-z/2,py-z/2,z,z)};
+  for(const q of GP)pj(q,.22,1);for(const q of P)pj(q,.5,1.6);x.globalAlpha=1}
+ const loop=t=>{draw(t);inner(t);raf=requestAnimationFrame(loop)};
+ const go=()=>{cancelAnimationFrame(raf);if(rm.matches||document.hidden)requestAnimationFrame(()=>{draw(0);inner(0)});else raf=requestAnimationFrame(loop)};
+ rm.addEventListener?.('change',go);document.addEventListener('visibilitychange',go);go();window.__globeDraw=()=>{if(rm.matches){draw(0);inner(0)}};addEventListener('hashchange',()=>setTimeout(window.__globeDraw,0));
 })();
 
 // ---------- boot ----------
@@ -814,8 +888,7 @@ addEventListener('hashchange',route);route();render();
  clearTimeout(timer);
  if(db&&u){try{me=await u.id()}catch(e){}}
  if(!db||!me){db=null;$('offline').hidden=false;return}
- $('sync').classList.add('on');$('sync').title='二人で共有中';
- const err=()=>{$('sync').classList.remove('on');$('sync').title='同期エラー。再読み込みしてください';toast('同期エラー。再読み込みしてください')};
+  const err=()=>{toast('同期エラー。再読み込みしてください')};
  const coll=(path,key)=>db.collection(path).onSnapshot(q=>{const o={};for(const x of q.docs)o[x.id]=x.data();if(key)S[key]=o;else P=o;
   if(key==='members'){if(!q.metadata?.fromCache){$('join').hidden=!!o[me];renderJoin()}route()}render()},err);
  db.doc('config/main').onSnapshot(s=>{if(s.exists)S.cfg={...S.cfg,...s.data()};render()},err);
