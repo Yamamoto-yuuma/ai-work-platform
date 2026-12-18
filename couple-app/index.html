@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <title>ふたりの家計と記念日</title>
-<meta name="claude:search" content="二人で共有して使うスマホ向けの生活管理アプリ。黒地に青緑の光る線の、SFの計器のような見た目で、記念日までの日数を軌道のリングで表し、その後ろで点で描いた地球儀が回る。家計簿と立替の精算、買い物リストとお願い、ふたり専用のカレンダーと記念日の準備を、下のタブで切り替えて使う。チャットに話し言葉で書くとAIが登録内容を提案し、自分だけのメモや個人の支出は本人にしか見えない。カップル向けの家計簿アプリや共有ToDo、共有カレンダーに近い。">
+<meta name="claude:search" content="二人で共有して使うスマホ向けの生活管理アプリ。黒地に青緑の光る線の、SFの計器のような見た目で、記念日までの日数を軌道のリングで表し、その後ろで点で描いた地球儀が回る。家計簿と立替の精算、買い物リストと担当つきのタスク、祝日と二人の色分けが入ったふたり専用のカレンダーと記念日の準備を、スワイプと下の回転ダイヤルで切り替えて使う。チャットに話し言葉で書くとAIが登録内容を提案し、自分だけのメモや個人の支出は本人にしか見えない。カップル向けの家計簿アプリや共有ToDo、共有カレンダーに近い。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -157,7 +157,14 @@ dialog.sheet[open]{animation:up .2s ease-out}
 .cal button.o{opacity:.25}
 .cal button.t>span:first-child{color:var(--acc)}
 .cal button.s{background:var(--soft);color:var(--hi);box-shadow:inset 0 0 0 1px var(--hi)}
-.dots{display:flex;gap:3px;height:4px}.dots i{width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.7}.dots i.a{background:var(--hi);opacity:1;box-shadow:0 0 4px var(--hi)}
+.dots{display:flex;gap:3px;height:5px}.dots i{width:5px;height:5px;border-radius:50%;background:var(--pc);box-shadow:0 0 4px var(--pc)}.dots i.q{border-radius:1px;width:4px;height:4px;margin-top:.5px;box-shadow:none;opacity:.9}
+.cal .h.sun,.cal button.sun{color:#ff7a8a}.cal .h.sat,.cal button.sat{color:#7fb0ff}
+.cal button.sun.s,.cal button.sat.s{color:var(--hi)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11.5px;color:var(--mute);margin-top:12px;justify-content:center}
+.legend span{display:flex;align-items:center;gap:5px}.legend i{width:8px;height:8px;border-radius:50%;background:var(--pc);box-shadow:0 0 5px var(--pc)}.legend i.q{border-radius:1px;width:7px;height:7px;box-shadow:none}
+.hol{margin-left:10px;font-size:12px;color:#ff7a8a;border:1px solid rgba(255,122,138,.5);border-radius:6px;padding:1px 7px;vertical-align:2px}
+.it.pc{position:relative;padding-left:12px}.it.pc::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:2px;background:var(--pc);box-shadow:0 0 6px var(--pc)}
+.who{color:var(--pc);font-weight:500}
 
 details.ev{border-top:1px solid var(--line);padding:14px 0}
 details.ev:last-child{border-bottom:1px solid var(--line)}
@@ -309,13 +316,13 @@ section[data-v=chat].on{display:flex;flex-direction:column;gap:10px;min-height:c
 
 <!-- TASKS -->
 <section data-v="tasks">
- <div class="seg" id="tSeg"><button type="button" data-v="shop" aria-pressed="true">買い物</button><button type="button" data-v="todo" aria-pressed="false">お願い</button></div>
+ <div class="seg" id="tSeg"><button type="button" data-v="shop" aria-pressed="true">買い物</button><button type="button" data-v="todo" aria-pressed="false">タスク</button></div>
  <div id="shopPane" style="display:grid;gap:14px">
   <form class="card row" id="shopForm" style="padding:8px 8px 8px 12px"><input id="shopIn" placeholder="買うものを追加（読点で複数）" style="background:transparent;padding:8px 4px"><button class="btn sm">追加</button></form>
   <div class="card"><div class="list" id="shopList"></div></div>
  </div>
  <div id="todoPane" hidden style="display:grid;gap:14px">
-  <button class="btn w" data-open="task">＋ お願い・やることを追加</button>
+  <button class="btn w" data-open="task">＋ タスクを追加</button>
   <div class="card"><div class="list" id="taskList"></div></div>
   <div class="card"><h3>今月やったこと</h3><div class="list" id="taskStats"></div></div>
  </div>
@@ -326,6 +333,7 @@ section[data-v=chat].on{display:flex;flex-direction:column;gap:10px;min-height:c
  <div class="card" style="padding:10px 10px 12px">
   <div class="mon"><button class="ib" id="cPrev" aria-label="前の月"><svg><use href="#i-left"/></svg></button><b id="cMonth"></b><button class="ib" id="cNext" aria-label="次の月"><svg><use href="#i-right"/></svg></button></div>
   <div class="cal" id="calGrid"></div>
+  <div class="legend" id="calLegend"></div>
  </div>
  <div class="card"><div class="row"><h3 class="sp" style="margin:0" id="dayT"></h3><button class="btn sm" id="addOnDay">＋ 追加</button></div><div class="list" id="dayList"></div></div>
  <div class="row"><h3 class="sp lbl" style="margin:10px 0 0;font-weight:500">記念日の準備</h3></div>
@@ -352,7 +360,7 @@ section[data-v=chat].on{display:flex;flex-direction:column;gap:10px;min-height:c
  <div class="card">
   <h3>見える範囲</h3>
   <div class="list">
-   <div class="it"><div class="main"><span class="ttl">二人とも見える</span><span class="sub">二人の分の家計簿・買い物・お願い・カレンダー</span></div></div>
+   <div class="it"><div class="main"><span class="ttl">二人とも見える</span><span class="sub">二人の分の家計簿・買い物・タスク・カレンダー</span></div></div>
    <div class="it"><div class="main"><span class="ttl">書いた本人だけ</span><span class="sub">自分の分の支出・サプライズの準備</span></div></div>
    <div class="it"><div class="main"><span class="ttl">保存しない</span><span class="sub">チャットの会話（この画面にだけ表示）</span></div></div>
   </div>
@@ -366,7 +374,7 @@ section[data-v=chat].on{display:flex;flex-direction:column;gap:10px;min-height:c
  <div id="dialNodes">
   <a href="#home" data-i="0" aria-label="ホーム"><svg><use href="#i-home"/></svg></a>
   <a href="#money" data-i="1" aria-label="家計簿"><svg><use href="#i-yen"/></svg></a>
-  <a href="#tasks" data-i="2" aria-label="やること"><svg><use href="#i-list"/></svg></a>
+  <a href="#tasks" data-i="2" aria-label="タスク"><svg><use href="#i-list"/></svg></a>
   <a href="#cal" data-i="3" aria-label="カレンダー"><svg><use href="#i-cal"/></svg></a>
  </div>
  <div class="dial-lbl" aria-hidden="true"><i class="chev l">‹</i><b id="dialName">ホーム</b><i class="chev r">›</i></div>
@@ -380,7 +388,7 @@ section[data-v=chat].on{display:flex;flex-direction:column;gap:10px;min-height:c
   <button data-go="chat"><span class="ic"><svg><use href="#i-chat"/></svg></span><span>チャットで登録<small>話し言葉で書くと、AIが登録内容を提案します</small></span></button>
   <button data-go="tx"><span class="ic"><svg><use href="#i-yen"/></svg></span><span>支出・収入を記録</span></button>
   <button data-go="shop"><span class="ic s"><svg><use href="#i-cart"/></svg></span><span>買い物リストに追加</span></button>
-  <button data-go="task"><span class="ic s"><svg><use href="#i-hand"/></svg></span><span>お願い・やること</span></button>
+  <button data-go="task"><span class="ic s"><svg><use href="#i-list"/></svg></span><span>タスク</span></button>
   <button data-go="ev"><span class="ic a"><svg><use href="#i-cal"/></svg></span><span>予定・記念日</span></button>
  </div>
 </dialog>
@@ -403,10 +411,10 @@ section[data-v=chat].on{display:flex;flex-direction:column;gap:10px;min-height:c
 <!-- task sheet -->
 <dialog class="sheet" id="shTask">
  <div class="grab"></div>
- <h2>お願い・やること</h2>
+ <h2>タスク</h2>
  <form id="taskForm">
   <input id="tTitle" placeholder="例：ゴミ捨て" required>
-  <div class="field"><span class="lbl">だれが</span><div class="chips" id="tWho"></div></div>
+  <div class="field"><span class="lbl">担当</span><div class="chips" id="tWho"></div></div>
   <div class="field"><span class="lbl">いつまで</span><div class="chips" id="tDueC"></div><input type="date" id="tDue"></div>
   <div class="field"><span class="lbl">くり返し</span><div class="chips" id="tRep"></div></div>
   <button class="btn w">追加</button>
@@ -431,6 +439,7 @@ section[data-v=chat].on{display:flex;flex-direction:column;gap:10px;min-height:c
  <form id="evForm">
   <div class="seg" id="evKind"><button type="button" data-v="plan" aria-pressed="true">予定</button><button type="button" data-v="anniv" aria-pressed="false">記念日・イベント</button></div>
   <input id="evTitle" required placeholder="例：ディナー／付き合って3周年">
+  <div class="field" id="evWhoF"><span class="lbl">だれの予定</span><div class="chips" id="evWho"></div></div>
   <div class="row"><div class="field sp"><span class="lbl">日付</span><input type="date" id="evDate" required></div><div class="field sp"><span class="lbl">時刻</span><input type="time" id="evTime"></div></div>
   <div id="annivOpts" style="display:grid;gap:14px">
    <div class="field"><span class="lbl">準備の手順</span><div class="chips" id="evTpl"></div></div>
@@ -466,6 +475,11 @@ const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTi
 const vib=()=>{try{navigator.vibrate?.(10)}catch(e){}};
 
 const NAMES=['有真','優衣'];
+// person colours: 有真 = cyan, 優衣 = pink, 二人 = violet, 記念日 = gold
+const PCOL=['#7ff6ff','#ff8ad4'],BOTHCOL='#b79cff',ANNCOL='#ffb84d';
+function colOf(w){if(!w||w==='both'||w==='either')return BOTHCOL;const n=S.members[w]?.nick;const k=NAMES.indexOf(n);if(k>=0)return PCOL[k];
+ const ids=Object.keys(S.members).sort((a,b)=>(S.members[a].at||0)-(S.members[b].at||0));return PCOL[Math.max(0,ids.indexOf(w))%2]}
+const who2=w=>!w||w==='either'?'both':w;
 const DEF_CATS=[['食費',50000],['日用品',10000],['住居・光熱',90000],['通信',10000],['交通',10000],['デート・交際',20000],['記念日・イベント',0],['医療・保険',10000],['その他',10000]];
 const TPL={
  anniv:{n:'記念日',s:[['予算を決める',30],['日程・時間を確認',28],['何をするか決める',21],['お店・宿を予約',14],['プレゼントを決めて用意',7],['当日の流れを確認',2],['当日',0]]},
@@ -488,7 +502,7 @@ const S={cfg:{budget:0,cats:DEF_CATS},members:{},tx:{},tasks:{},cal:{}};
 let P={};
 const priv=()=>'data/users/'+me;
 const partner=()=>Object.keys(S.members).find(i=>i!==me)||null;
-const nm=id=>id==='both'?'二人':id==='either'?'どちらでも':(S.members[id]?.nick||(id===me?'自分':'相手'));
+const nm=id=>id==='both'||id==='either'?'二人':(S.members[id]?.nick||(id===me?'自分':'相手'));
 
 async function put(path,id,obj){
  if(!db){toast('claude.aiで開くと保存できます');return}
@@ -549,15 +563,15 @@ const occurs=(e,day)=>e.yearly?e.date.slice(5)===day.slice(5)&&day>=e.date:e.dat
 // ---------- tasks ----------
 const openTasks=k=>Object.entries(S.tasks).map(([id,t])=>({id,...t})).filter(t=>t.k===k&&t.status!=='done');
 function addShop(items){let n=0;for(const x of items){const t=String(x).trim();if(t){put('tasks',uid(),{k:'shop',title:t,status:'open',by:me,at:Date.now()});n++}}return n}
-function addTask(t){put('tasks',uid(),{k:'todo',title:t.title,who:t.who||'either',due:t.due||'',rep:t.rep||'none',status:'open',by:me,at:Date.now()})}
+function addTask(t){put('tasks',uid(),{k:'todo',title:t.title,who:t.who||me,due:t.due||'',rep:t.rep||'none',status:'open',by:me,at:Date.now()})}
 function done(id){const t=S.tasks[id];if(!t)return;vib();put('tasks',id,{...t,status:'done',doneBy:me,doneAt:Date.now()});
- if(t.k==='todo'&&t.rep!=='none'){const base=t.due||today();put('tasks',uid(),{...t,status:'open',due:t.rep==='weekly'?addDays(base,7):addMonth(base,1),at:Date.now(),doneBy:null,doneAt:null,thanks:false})}}
+ if(t.k==='todo'&&t.rep!=='none'){const base=t.due||today();put('tasks',uid(),{...t,status:'open',due:t.rep==='weekly'?addDays(base,7):addMonth(base,1),at:Date.now(),doneBy:null,doneAt:null})}}
 
 // ---------- render ----------
 function render(){renderHome();renderMoney();renderTasks();renderCal();
  $('members').textContent='メンバー：'+(Object.keys(S.members).map(nm).join('、')||'まだいません');}
 
-const TAGS={hand:['依頼','a'],bell:['準備','c'],heart:['記念日','c'],check:['完了','c'],yen:['予算','o']};
+const TAGS={list:['タスク','c'],hand:['依頼','a'],bell:['準備','c'],heart:['記念日','c'],check:['完了','c'],yen:['予算','o']};
 const tag=a=>{const[t,c]=TAGS[a.i]||['通知','c'];return`<span class="tg ${a.c==='r'?'f':c}">${a.i==='bell'&&a.t==='期限が過ぎています'?'期限':t}</span>`};
 function alerts(){
  const out=[];
@@ -569,10 +583,11 @@ function alerts(){
   if(nx&&nx.before>0){const sd=daysTo(stepDue(e,nx));if(sd<=7)out.push({i:'bell',c:sd<=0?'r':'',t:nx.t,s:`${e.title}・${sd<0?`${-sd}日遅れ`:sd===0?'今日まで':`あと${sd}日`}${e.priv==='private'?'・自分だけ':''}`,d:sd,go:'cal'})}
  }
  for(const t of openTasks('todo')){
-  if(t.who===me&&t.status==='open'&&t.by!==me)out.push({i:'hand',c:'s',t:`${nm(t.by)}からのお願い`,s:`${t.title}${t.due?`・${md(t.due)}まで`:''}`,d:t.due?daysTo(t.due):9,go:'tasks'});
-  else if(t.due&&daysTo(t.due)<0&&(t.who===me||t.who==='either'))out.push({i:'bell',c:'r',t:`期限が過ぎています`,s:t.title,d:-1,go:'tasks'});
+  const mine=t.who===me||who2(t.who)==='both';if(!mine||!t.due)continue;const dd=daysTo(t.due);
+  if(dd>=0&&dd<=1)out.push({i:'list',c:'s',t:t.title,s:`${dd===0?'今日':'明日'}まで・担当：${nm(t.who)}`,d:dd,go:'tasks'});
+  else if(dd<0)out.push({i:'bell',c:'r',t:`期限が過ぎています`,s:t.title,d:-1,go:'tasks'});
  }
- for(const[id,t]of Object.entries(S.tasks))if(t.status==='done'&&t.by===me&&t.doneBy!==me&&!t.thanks&&t.doneAt>Date.now()-7*864e5)out.push({i:'check',c:'s',t:`${nm(t.doneBy)}がやってくれました`,s:t.title,d:-2,thank:id});
+ if(0)for(const[id,t]of Object.entries(S.tasks))out.push({i:'check',c:'s',t:`${nm(t.doneBy)}がやってくれました`,s:t.title,d:-2,thank:id});
  const s=sums(today().slice(0,7));
  if(S.cfg.budget&&s.out>S.cfg.budget)out.push({i:'yen',c:'r',t:'今月の予算を超えています',s:`${yen(s.out-S.cfg.budget)} オーバー`,d:-1,go:'money'});
  return out.sort((a,b)=>a.d-b.d);
@@ -589,13 +604,13 @@ function renderHome(){
  }else $('hCount').innerHTML=orbit(0,'次の記念日','--','未登録','')+'<a class="next" href="#cal"><span class="tg c">登録</span>カレンダーから記念日を登録</a>';
  const s=sums(today().slice(0,7)),b=+S.cfg.budget||0;
  $('hShared').textContent=yen(s.out);$('hBudget').textContent=b?`残り ${yen(b-s.out)}`:'予算は設定から';
- const shop=openTasks('shop').length,req=openTasks('todo').filter(t=>t.who===me||t.who==='either').length;
- $('hShop').textContent=shop+'件';$('hReq').textContent=req?`お願い ${req}件`:'お願いはなし';
+ const shop=openTasks('shop').length,req=openTasks('todo').filter(t=>t.who===me||who2(t.who)==='both').length;
+ $('hShop').textContent=shop+'件';$('hReq').textContent=req?`自分のタスク ${req}件`:'自分のタスクはなし';
  const al=alerts();
  $('hAlerts').innerHTML=al.length?al.slice(0,6).map((a,k)=>`<div class="it" ${a.go?`data-go="${a.go}"`:''}>${tag(a)}<div class="main"><span class="ttl">${esc(a.t)}</span><span class="sub">${esc(a.s)}</span></div>${a.thank?`<button class="btn sm" data-thank="${esc(a.thank)}">ありがとう</button>`:''}</div>`).join(''):'<div class="empty">いまのところ、急ぎのことはありません</div>';
  const tdy=today(),tmr=addDays(tdy,1),items=[];
  for(const e of Object.values(S.cal))for(const d of[tdy,tmr])if(occurs(e,d))items.push([d+(e.time||''),'cal',e.kind==='anniv'?'a':'',e.title,`${d===tdy?'今日':'明日'}${e.time?' '+e.time:''}`]);
- for(const t of openTasks('todo'))if(t.due===tdy||t.due===tmr)items.push([t.due+'99','hand','s',t.title,`${t.due===tdy?'今日':'明日'}まで・${nm(t.who)}`]);
+ for(const t of openTasks('todo'))if(t.due===tdy||t.due===tmr)items.push([t.due+'99','list','s',t.title,`${t.due===tdy?'今日':'明日'}まで・担当：${nm(t.who)}`]);
  $('hToday').innerHTML=items.length?items.sort().map(i=>`<div class="it">${ico(i[1],i[2])}<div class="main"><span class="ttl">${esc(i[3])}</span><span class="sub">${esc(i[4])}</span></div></div>`).join(''):'<div class="empty">予定はありません</div>';
 }
 function renderMoney(){
@@ -617,39 +632,60 @@ function renderTasks(){
  const shop=openTasks('shop').sort((a,b)=>(a.at||0)-(b.at||0));
  $('shopList').innerHTML=shop.length?shop.map(t=>`<div class="it" data-id="${esc(t.id)}"><button class="chk" data-buy aria-label="買った"><svg><use href="#i-check"/></svg></button><div class="main"><span class="ttl">${esc(t.title)}</span><span class="sub">${esc(nm(t.by))}が追加</span></div><button class="ib" data-tdel aria-label="削除"><svg style="width:18px;height:18px;color:var(--mute)"><use href="#i-x"/></svg></button></div>`).join(''):'<div class="empty">買うものはありません</div>';
  const todo=openTasks('todo').sort((a,b)=>(a.due||'9')<(b.due||'9')?-1:1);
- $('taskList').innerHTML=todo.length?todo.map(t=>{const late=t.due&&daysTo(t.due)<0;const canAccept=t.status==='open'&&t.by!==me&&(t.who===me||t.who==='either');
-  return`<div class="it" data-id="${esc(t.id)}"><button class="chk" data-done aria-label="完了"><svg><use href="#i-check"/></svg></button><div class="main"><span class="ttl">${esc(t.title)}</span><span class="sub"><b style="color:var(--ink)">${esc(nm(t.who))}</b>・${esc(nm(t.by))}から${t.due?`・<span style="${late?'color:var(--main);font-weight:900':''}">${esc(md(t.due))}まで</span>`:''}${t.rep!=='none'?`・${t.rep==='weekly'?'毎週':'毎月'}`:''}${t.status==='accepted'?'・引き受け済み':''}</span></div>${canAccept?'<button class="btn sm" data-accept>引き受ける</button>':`<button class="ib" data-tdel aria-label="削除"><svg style="width:18px;height:18px;color:var(--mute)"><use href="#i-x"/></svg></button>`}</div>`}).join(''):'<div class="empty">お願いはありません</div>';
+ $('taskList').innerHTML=todo.length?todo.map(t=>{const late=t.due&&daysTo(t.due)<0,c=colOf(t.who);
+  return`<div class="it" data-id="${esc(t.id)}"><button class="chk" data-done aria-label="完了"><svg><use href="#i-check"/></svg></button><div class="main"><span class="ttl">${esc(t.title)}</span><span class="sub"><span class="who" style="--pc:${c}">担当：${esc(nm(t.who))}</span>${t.due?`・<span style="${late?'color:var(--over);font-weight:500':''}">${esc(md(t.due))}まで</span>`:''}${t.rep&&t.rep!=='none'?`・${t.rep==='weekly'?'毎週':'毎月'}`:''}</span></div><button class="ib" data-tdel aria-label="削除"><svg style="width:18px;height:18px;color:var(--mute)"><use href="#i-x"/></svg></button></div>`}).join(''):'<div class="empty">タスクはありません</div>';
  const m=today().slice(0,7),cnt={};
  for(const t of Object.values(S.tasks))if(t.status==='done'&&t.doneBy&&ymd(new Date(t.doneAt||0)).startsWith(m))cnt[t.doneBy]=(cnt[t.doneBy]||0)+1;
  const max=Math.max(1,...Object.values(cnt));
  $('taskStats').innerHTML=Object.keys(S.members).map(i=>`<div class="it" style="display:grid;gap:6px;min-height:0;padding:10px 0"><div class="row"><span class="ttl sp">${esc(nm(i))}</span><span class="amt">${cnt[i]||0}件</span></div><div class="bar2"><i style="width:${(cnt[i]||0)/max*100}%"></i></div></div>`).join('')||'<div class="empty">まだ記録がありません</div>';
 }
+// ---------- Japanese public holidays ----------
+const HOL={};
+function holidays(y){if(HOL[y])return HOL[y];const h={},p2=n=>String(n).padStart(2,'0'),k=(m,d)=>`${y}-${p2(m)}-${p2(d)}`;
+ const nthMon=(m,n)=>{const f=new Date(y,m-1,1).getDay();return 1+((8-f)%7)+(n-1)*7};
+ const add=(m,d,n)=>h[k(m,d)]=n;
+ add(1,1,'元日');add(1,nthMon(1,2),'成人の日');add(2,11,'建国記念の日');add(2,23,'天皇誕生日');
+ add(3,Math.floor(20.8431+.242194*(y-1980)-Math.floor((y-1980)/4)),'春分の日');
+ add(4,29,'昭和の日');add(5,3,'憲法記念日');add(5,4,'みどりの日');add(5,5,'こどもの日');
+ add(7,nthMon(7,3),'海の日');add(8,11,'山の日');add(9,nthMon(9,3),'敬老の日');
+ add(9,Math.floor(23.2488+.242194*(y-1980)-Math.floor((y-1980)/4)),'秋分の日');
+ add(10,nthMon(10,2),'スポーツの日');add(11,3,'文化の日');add(11,23,'勤労感謝の日');
+ const ks=Object.keys(h).sort();
+ // a weekday between two holidays is also a holiday
+ for(const a of ks){const d=addDays(a,2);if(h[d]&&!h[addDays(a,1)]&&parse(addDays(a,1)).getDay()!==0)h[addDays(a,1)]='国民の休日'}
+ // substitute holiday: a holiday on Sunday moves to the next non-holiday day
+ for(const a of Object.keys(h).sort())if(parse(a).getDay()===0){let d=addDays(a,1);while(h[d])d=addDays(d,1);h[d]='振替休日'}
+ return HOL[y]=h}
+const holName=d=>holidays(+d.slice(0,4))[d]||'';
 let cm=today().slice(0,7),sel=today();
 function dayItems(day){
  const out=[];
- for(const[id,e]of Object.entries(S.cal))if(occurs(e,day))out.push({c:e.kind==='anniv'?'a':'',i:e.kind==='anniv'?'heart':'cal',t:e.title,s:e.time||'終日',id,type:'ev'});
- for(const e of annivs()){const s=stepsOf(e.id);if(s)for(const x of s.steps)if(!x.done&&x.before>0&&stepDue(e,x)===day)out.push({c:'k',i:'bell',t:x.t,s:`${e.title}の準備${e.priv==='private'?'・自分だけ':''}`,type:'step'})}
- for(const t of openTasks('todo'))if(t.due===day)out.push({c:'k',i:'hand',t:t.title,s:`${nm(t.who)}・期限`,type:'task'});
+ for(const[id,e]of Object.entries(S.cal))if(occurs(e,day)){const an=e.kind==='anniv',w=who2(e.who||'both');out.push({c:an?'a':'',i:an?'heart':'cal',t:e.title,s:`${e.time||'終日'}${an?'・記念日':'・'+nm(w)}`,id,type:'ev',col:an?ANNCOL:colOf(w),tm:e.time||''})}
+ for(const e of annivs()){const s=stepsOf(e.id);if(s)for(const x of s.steps)if(!x.done&&x.before>0&&stepDue(e,x)===day)out.push({c:'k',i:'bell',t:x.t,s:`${e.title}の準備${e.priv==='private'?'・自分だけ':''}`,type:'step',col:ANNCOL,sq:1})}
+ for(const t of openTasks('todo'))if(t.due===day)out.push({c:'k',i:'list',t:t.title,s:`タスク・担当：${nm(t.who)}`,type:'task',col:colOf(t.who),sq:1});
+ out.sort((a,b)=>(a.type==='ev'?0:1)-(b.type==='ev'?0:1)||(a.tm||'').localeCompare(b.tm||''));
  return out;
 }
 function renderCal(){
  const[y,m]=cm.split('-').map(Number);$('cMonth').textContent=`${y}年${m}月`;
  const first=new Date(y,m-1,1),start=new Date(y,m-1,1-first.getDay());
- let h=[...WD].map(w=>`<div class="h">${w}</div>`).join('');
+ let h=[...WD].map((w,i)=>`<div class="h ${i===0?'sun':i===6?'sat':''}">${w}</div>`).join('');
  const weeks=Math.ceil((first.getDay()+new Date(y,m,0).getDate())/7);
  for(let i=0;i<weeks*7;i++){const d=new Date(start);d.setDate(start.getDate()+i);const s=ymd(d);const it=dayItems(s);
-  h+=`<button data-day="${s}" class="${d.getMonth()!==m-1?'o':''} ${s===today()?'t':''} ${s===sel?'s':''}" aria-label="${d.getMonth()+1}月${d.getDate()}日 ${it.length}件"><span>${d.getDate()}</span><span class="dots">${it.slice(0,3).map(x=>`<i class="${x.c}"></i>`).join('')}</span></button>`}
+  const hn=holName(s),wd=d.getDay(),dc=hn||wd===0?'sun':wd===6?'sat':'';
+  h+=`<button data-day="${s}" class="${dc} ${d.getMonth()!==m-1?'o':''} ${s===today()?'t':''} ${s===sel?'s':''}" aria-label="${d.getMonth()+1}月${d.getDate()}日${hn?' '+hn:''} ${it.length}件"><span>${d.getDate()}</span><span class="dots">${it.slice(0,4).map(x=>`<i class="${x.sq?'q':''}" style="--pc:${x.col||'var(--mute)'}"></i>`).join('')}</span></button>`}
  $('calGrid').innerHTML=h;
- const d=parse(sel);$('dayT').textContent=`${d.getMonth()+1}月${d.getDate()}日（${WD[d.getDay()]}）`;
+ const p=partner();$('calLegend').innerHTML=[[colOf(me),nm(me)],...(p?[[colOf(p),nm(p)]]:[]),[BOTHCOL,'二人'],[ANNCOL,'記念日']].map(([c,t])=>`<span><i style="--pc:${c}"></i>${esc(t)}</span>`).join('')+'<span><i class="q" style="--pc:var(--mute)"></i>タスク・準備</span>';
+ const d=parse(sel),hn=holName(sel);$('dayT').innerHTML=`${d.getMonth()+1}月${d.getDate()}日（${WD[d.getDay()]}）${hn?`<span class="hol">${esc(hn)}</span>`:''}`;
  const it=dayItems(sel);
- $('dayList').innerHTML=it.length?it.map(x=>`<div class="it" ${x.type==='ev'?`data-edit="${esc(x.id)}" style="cursor:pointer"`:''}>${ico(x.i,x.c==='a'?'r':'')}<div class="main"><span class="ttl">${esc(x.t)}</span><span class="sub">${esc(x.s)}</span></div></div>`).join(''):'<div class="empty">予定はありません</div>';
+ $('dayList').innerHTML=it.length?it.map(x=>`<div class="it pc" style="--pc:${x.col||'var(--line)'}${x.type==='ev'?';cursor:pointer':''}" ${x.type==='ev'?`data-edit="${esc(x.id)}"`:''}>${ico(x.i,x.c==='a'?'r':'')}<div class="main"><span class="ttl">${esc(x.t)}</span><span class="sub">${esc(x.s)}</span></div></div>`).join(''):'<div class="empty">予定はありません</div>';
  const l=annivs(),open=new Set([...document.querySelectorAll('details.ev[open]')].map(e=>e.dataset.id));
  $('evList').innerHTML=l.length?l.map(e=>{const dd=daysTo(e.next);const s=stepsOf(e.id);const st=s?s.steps:[];const nxI=st.findIndex(x=>!x.done);
   return`<details class="ev" data-id="${esc(e.id)}" ${open.has(e.id)?'open':''}><summary><div class="cd ${dd<=7?'near':''}">${dd===0?'<b>0</b>今日':`<b>${dd}</b>日後`}</div><div class="sp"><div class="ttl" style="font-weight:500;font-size:16px">${esc(e.title)}</div><div class="sub">${esc(md(e.next))}${e.yearly?'・毎年':''}${e.priv==='private'?'・サプライズ':''}</div>${st.length?`<div class="prog">${st.map(x=>`<span class="${x.done?'f':''}"></span>`).join('')}</div>`:''}</div></summary>
    ${!s?`<div class="lock" style="margin-top:10px"><svg><use href="#i-lock"/></svg>準備の中身は${esc(nm(e.by))}だけが見られます</div>`:`
    ${e.priv==='private'?'<div class="lock" style="margin-top:10px"><svg><use href="#i-lock"/></svg>準備の手順はあなただけに見えています</div>':''}
    <div class="steps">${st.map((x,i)=>{const sd=stepDue(e,x);return`<div class="it ${x.done?'done':''} ${!x.done&&daysTo(sd)<0?'late':''}"><button class="chk ${x.done?'on':''}" data-step="${i}" aria-label="完了"><svg><use href="#i-check"/></svg></button><div class="main"><span class="ttl">${esc(x.t)}</span><span class="sub">${esc(md(sd))}まで${i===nxI?'・次はこれ':''}</span></div><button class="ib" data-sdel="${i}" aria-label="手順を削除"><svg style="width:18px;height:18px;color:var(--mute)"><use href="#i-x"/></svg></button></div>`}).join('')}</div>
-   <form class="row" data-sadd style="margin-top:8px"><input name="t" placeholder="やることを追加"><input name="b" type="number" min="0" inputmode="numeric" placeholder="何日前" style="width:6.5em;flex:none"><button class="btn sm">追加</button></form>
+   <form class="row" data-sadd style="margin-top:8px"><input name="t" placeholder="準備の手順を追加"><input name="b" type="number" min="0" inputmode="numeric" placeholder="何日前" style="width:6.5em;flex:none"><button class="btn sm">追加</button></form>
    ${e.yearly&&st.length&&st.every(x=>x.done)?'<button class="link" data-reset>来年に向けてチェックを外す</button>':''}`}
    <div class="row" style="margin-top:6px"><button class="link" data-edit="${esc(e.id)}">編集</button></div>
   </details>`}).join(''):'<div class="card empty">記念日はまだありません。右下の「＋」から追加できます。</div>';
@@ -684,8 +720,8 @@ $('txForm').addEventListener('submit',e=>{e.preventDefault();
 
 // task sheet
 let tk={};
-function openTask(){const p=partner();tk={who:p||'either',rep:'none'};$('tTitle').value='';$('tDue').value='';
- chips($('tWho'),[...(p?[[p,nm(p)]]:[]),[me,nm(me)],['either','どちらでも']],tk.who,v=>tk.who=v);
+function openTask(){const p=partner();tk={who:me,rep:'none'};$('tTitle').value='';$('tDue').value='';
+ chips($('tWho'),[[me,nm(me)],...(p?[[p,nm(p)]]:[]),['both','二人で']],tk.who,v=>tk.who=v);
  chips($('tDueC'),[['','なし'],[today(),'今日'],[addDays(today(),1),'明日'],[addDays(today(),7),'1週間後']],'',v=>$('tDue').value=v);
  chips($('tRep'),[['none','なし'],['weekly','毎週'],['monthly','毎月']],'none',v=>tk.rep=v);
  openSheet('shTask');setTimeout(()=>$('tTitle').focus(),80)}
@@ -709,8 +745,7 @@ seg($('tSeg'),setTab);
 $('shopForm').addEventListener('submit',e=>{e.preventDefault();const n=addShop($('shopIn').value.split(/[、,，\n]/));$('shopIn').value='';if(n)toast(`${n}件 追加しました`)});
 document.querySelector('[data-v=tasks]').addEventListener('click',e=>{const row=e.target.closest('[data-id]');if(!row)return;const id=row.dataset.id,t=S.tasks[id];if(!t)return;
  if(e.target.closest('[data-tdel]'))del('tasks',id);
- else if(e.target.closest('[data-accept]')){put('tasks',id,{...t,status:'accepted',who:me});toast('引き受けました')}
- else if(e.target.closest('[data-done]')){done(id);toast(t.by!==me?`${nm(t.by)}に知らせました`:'完了しました')}
+ else if(e.target.closest('[data-done]')){done(id);toast('完了しました')}
  else if(e.target.closest('[data-buy]')){buying=id;buyCat='日用品';$('buyT').textContent=`「${t.title}」を買った`;$('buyAmt').value='';
   chips($('buyCat'),[['日用品','日用品'],['食費','食費'],['その他','その他']],buyCat,v=>buyCat=v);openSheet('shBuy')}});
 $('hAlerts').addEventListener('click',e=>{const th=e.target.closest('[data-thank]');if(th){const id=th.dataset.thank;if(S.tasks[id]){put('tasks',id,{...S.tasks[id],thanks:true});toast('ありがとうを伝えました')}return}
@@ -723,13 +758,15 @@ $('calGrid').addEventListener('click',e=>{const b=e.target.closest('[data-day]')
 $('addOnDay').onclick=()=>openEv(null,sel);
 document.querySelector('[data-v=cal]').addEventListener('click',e=>{const ed=e.target.closest('[data-edit]');if(ed){e.preventDefault();openEv(ed.dataset.edit)}});
 let evKind='plan',editing=null,evTpl='anniv',evPriv='shared';
-const setKind=k=>{evKind=k;setSeg($('evKind'),k);$('annivOpts').hidden=k!=='anniv'};
+let evWho='both';
+const setKind=k=>{evKind=k;setSeg($('evKind'),k);$('annivOpts').hidden=k!=='anniv';$('evWhoF').hidden=k==='anniv'};
 seg($('evKind'),setKind);
 function openEv(id,day){editing=id;const e=id?S.cal[id]:null;
  $('evDlgT').textContent=e?'編集':'予定・記念日を追加';
  setKind(e?.kind||'plan');$('evTitle').value=e?.title||'';$('evDate').value=e?.date||day||today();$('evTime').value=e?.time||'';
  $('evYearly').checked=e?!!e.yearly:true;$('evRemind').value=(e?.remind||[30,14,7,1]).join(',');$('evNote').value=e?.note||'';
- evTpl='anniv';evPriv='shared';
+ evTpl='anniv';evPriv='shared';evWho=who2(e?.who||'both');const pp=partner();
+ chips($('evWho'),[[me,nm(me)],...(pp?[[pp,nm(pp)]]:[]),['both','二人']],evWho,v=>evWho=v);
  chips($('evTpl'),Object.entries(TPL).map(([k,v])=>[k,v.n]),evTpl,v=>evTpl=v);
  chips($('evPriv'),[['shared','二人で準備'],['private','サプライズ（自分だけ）']],evPriv,v=>evPriv=v);
  $('evTpl').parentElement.hidden=!!e;$('evPriv').parentElement.hidden=!!e;$('evDel').hidden=!e;$('evDel').textContent='この予定を削除';delete $('evDel').dataset.sure;
@@ -737,7 +774,7 @@ function openEv(id,day){editing=id;const e=id?S.cal[id]:null;
 $('evDel').onclick=()=>{const b=$('evDel');if(!editing)return;if(b.dataset.sure){del('cal',editing);const p=prepDoc(editing);if(p)del(priv(),p[0]);$('shEv').close();toast('削除しました')}else{b.dataset.sure=1;b.textContent='もう一度押すと削除します'}};
 $('evForm').addEventListener('submit',e=>{e.preventDefault();const title=$('evTitle').value.trim(),date=$('evDate').value;if(!title||!date)return;
  const old=editing?S.cal[editing]:null,id=editing||uid();
- const o={kind:evKind,title,date,time:$('evTime').value,note:$('evNote').value.trim(),by:old?.by||me,at:old?.at||Date.now()};
+ const o={kind:evKind,title,date,time:$('evTime').value,note:$('evNote').value.trim(),by:old?.by||me,at:old?.at||Date.now()};if(evKind!=='anniv')o.who=evWho;
  if(evKind==='anniv'){o.yearly=$('evYearly').checked;o.remind=$('evRemind').value.split(/[,、\s]+/).map(Number).filter(n=>n>=0&&Number.isFinite(n));
   o.priv=old?.priv||evPriv;const steps=TPL[evTpl].s.map(([t,b])=>({t,before:b,done:false}));
   if(o.priv==='shared')o.steps=old?.steps||steps;else if(!old)put(priv(),uid(),{k:'prep',ev:id,steps});}
@@ -764,7 +801,7 @@ function ics(){
    const s=stepsOf(id),n={...e,next:nextDate(e)};if(s)s.steps.forEach((x,i)=>{if(!x.done&&x.before>0)ev(id+'-s'+i,stepDue(n,x),'',`【${e.title}】${x.t}`,[['PT9H',x.t]])});
   }else if(e.date>=addDays(today(),-30))ev(id,e.date,e.time,e.title,[[e.time?'-PT1H':'PT9H',e.title]],false,e.note);
  }
- for(const t of openTasks('todo'))if(t.due&&(t.who===me||t.who==='either'))ev('t'+t.id,t.due,'',`【お願い】${t.title}`,[['PT9H',t.title]]);
+ for(const t of openTasks('todo'))if(t.due&&(t.who===me||who2(t.who)==='both'))ev('t'+t.id,t.due,'',`【タスク】${t.title}`,[['PT9H',t.title]]);
  L.push('END:VCALENDAR');return L.join('\r\n');
 }
 $('icsBtn').addEventListener('click',async()=>{const data=ics();
@@ -772,7 +809,7 @@ $('icsBtn').addEventListener('click',async()=>{const data=ics();
  try{await navigator.clipboard.writeText(data);toast('カレンダーデータをコピーしました')}catch(e){toast('書き出せませんでした')}});
 
 // ---------- chat ----------
-const HINTS=['昨日スーパーで3200円、二人の分','牛乳とトイレットペーパー買う','明日までにゴミ捨てお願い','12/24 19時 ディナー','毎週火曜は燃えるゴミ'];
+const HINTS=['昨日スーパーで3200円、二人の分','牛乳とトイレットペーパー買う','明日までにゴミ捨て 担当は優衣','12/24 19時 ディナー','毎週火曜は燃えるゴミ'];
 $('hints').innerHTML=HINTS.map(h=>`<button type="button">${esc(h)}</button>`).join('');
 $('hints').addEventListener('click',e=>{const b=e.target.closest('button');if(b){$('chatIn').value=b.textContent;$('chatIn').focus();grow()}});
 const grow=()=>{const t=$('chatIn');t.style.height='auto';t.style.height=Math.min(120,t.scrollHeight)+'px'};
@@ -789,16 +826,16 @@ const who=w=>w==='partner'?partner():w==='me'?me:w;
 function describe(p){switch(p.type){
  case'expense':case'income':{const f=p.for==='me'?'自分の分（自分だけ）':p.for==='partner'?nm(partner())+'の分':'二人の分';return`${p.type==='income'?'収入':'支出'}　${yen(p.amount)}　${p.cat||''}\n${p.date?md(p.date):''}・${nm(who(p.payer||'me'))}が支払い・${f}${p.memo?'・'+p.memo:''}`}
  case'shop':return`買い物リスト\n${(p.items||[]).join('、')}`;
- case'task':return`お願い「${p.title}」\n${!p.assignee||p.assignee==='either'?'どちらでも':nm(who(p.assignee))}${p.due?'・'+md(p.due)+'まで':''}${p.repeat&&p.repeat!=='none'?'・'+(p.repeat==='weekly'?'毎週':'毎月'):''}`;
- case'event':return`カレンダー「${p.title}」\n${p.date?md(p.date):''}${p.time?' '+p.time:''}${p.anniv?'・記念日'+(p.yearly?'（毎年）':''):''}`;
+ case'task':return`タスク「${p.title}」\n担当：${!p.assignee||p.assignee==='both'||p.assignee==='either'?'二人':nm(who(p.assignee))}${p.due?'・'+md(p.due)+'まで':''}${p.repeat&&p.repeat!=='none'?'・'+(p.repeat==='weekly'?'毎週':'毎月'):''}`;
+ case'event':return`カレンダー「${p.title}」\n${p.date?md(p.date):''}${p.time?' '+p.time:''}${p.anniv?'・記念日'+(p.yearly?'（毎年）':''):'・'+(p.who==='me'?nm(me):p.who==='partner'&&partner()?nm(partner()):'二人')}`;
  default:return'（不明な内容）'}}
 function apply(p){const pt=partner();
  if(p.type==='expense'||p.type==='income'){let f=p.for==='me'?me:p.for==='partner'?pt:'both';if(!f)f='both';
   return saveTx({type:p.type==='income'?'in':'out',date:/^\d{4}-\d\d-\d\d$/.test(p.date||'')?p.date:today(),amt:p.amount,cat:S.cfg.cats.some(c=>c[0]===p.cat)?p.cat:'その他',payer:who(p.payer||'me')||me,for:f,memo:p.memo||''})}
  if(p.type==='shop')return addShop(p.items||[])>0;
- if(p.type==='task'){if(!p.title)return false;const w=p.assignee==='me'?me:p.assignee==='partner'?(pt||'either'):'either';addTask({title:p.title,who:w,due:/^\d{4}-\d\d-\d\d$/.test(p.due||'')?p.due:'',rep:['weekly','monthly'].includes(p.repeat)?p.repeat:'none'});return true}
+ if(p.type==='task'){if(!p.title)return false;const w=p.assignee==='me'?me:p.assignee==='partner'?(pt||me):'both';addTask({title:p.title,who:w,due:/^\d{4}-\d\d-\d\d$/.test(p.due||'')?p.due:'',rep:['weekly','monthly'].includes(p.repeat)?p.repeat:'none'});return true}
  if(p.type==='event'){if(!p.title||!/^\d{4}-\d\d-\d\d$/.test(p.date||''))return false;
-  const o={kind:p.anniv?'anniv':'plan',title:p.title,date:p.date,time:/^\d\d:\d\d$/.test(p.time||'')?p.time:'',note:'',by:me,at:Date.now()};
+  const o={kind:p.anniv?'anniv':'plan',title:p.title,date:p.date,time:/^\d\d:\d\d$/.test(p.time||'')?p.time:'',note:'',by:me,at:Date.now()};if(!p.anniv)o.who=p.who==='me'?me:p.who==='partner'&&partner()?partner():'both';
   if(p.anniv)Object.assign(o,{yearly:!!p.yearly,remind:[30,14,7,1],priv:'shared',steps:[]});put('cal',uid(),o);return true}
  return false}
 function prompt(text){const d=new Date();
@@ -815,8 +852,8 @@ actions の要素は次のいずれか:
 - {"type":"expense","date":"YYYY-MM-DD","amount":整数,"cat":"カテゴリ","payer":"me|partner","for":"both|me|partner","memo":"短いメモ"}
 - {"type":"income","date":"YYYY-MM-DD","amount":整数,"cat":"その他","payer":"me|partner","for":"both|me","memo":""}
 - {"type":"shop","items":["品名", ...]}  … 買うもの（「〜買う」「〜が切れた」）
-- {"type":"task","title":"やること","assignee":"me|partner|either","due":"YYYY-MM-DD または空","repeat":"none|weekly|monthly"}  … 「お願い」「〜して」は partner、自分がやるなら me。曜日ごとのくり返しは、次のその曜日を due にして repeat=weekly
-- {"type":"event","title":"予定名","date":"YYYY-MM-DD","time":"HH:MM または空","anniv":true/false,"yearly":true/false}
+- {"type":"task","title":"タスク名","assignee":"me|partner|both","due":"YYYY-MM-DD または空","repeat":"none|weekly|monthly"}  … 担当の名前が書かれていればその人（ユーザー本人なら me、パートナーなら partner）、「二人で」は both、書かれていなければ me。曜日ごとのくり返しは、次のその曜日を due にして repeat=weekly
+- {"type":"event","title":"予定名","date":"YYYY-MM-DD","time":"HH:MM または空","anniv":true/false,"yearly":true/false,"who":"me|partner|both"}  … だれの予定か。二人で行く予定や指定がなければ both
 ルール: 「二人の分」「生活費」「食材」は for=both。「自分の」「個人的に」は for=me。払った人が書かれていなければ payer=me。
 「昨日」「明日」「来週金曜」などは今日から計算する。金額の「千円」「1.2万」は整数に直す。
 登録するものがなければ actions は空にして、reply で何を書けばよいか短く案内する。
@@ -833,7 +870,7 @@ async function send(text){text=text.trim();if(!text)return;addMsg('u',text);$('h
  finally{$('chatSend').disabled=false;document.body.classList.remove('thinking')}}
 $('chatForm').addEventListener('submit',e=>{e.preventDefault();const t=$('chatIn').value;$('chatIn').value='';grow();send(t)});
 $('chatIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();$('chatForm').requestSubmit()}});
-addMsg('a','家計簿、買い物、お願い、予定を、話しかけるように書いてください。登録する前に確認します。');
+addMsg('a','家計簿、買い物、タスク、予定を、話しかけるように書いてください。登録する前に確認します。');
 
 // ---------- setup ----------
 function fillSet(){const cur=S.members[me]?.nick||'';$('sNick').value=NAMES.includes(cur)?'':cur;chips($('sNickC'),NAMES.map(n=>[n,n]),cur,v=>$('sNick').value=v);$('sBudget').value=S.cfg.budget||'';$('sCats').value=S.cfg.cats.map(c=>c.join(',')).join('\n')}
@@ -901,7 +938,7 @@ function glitchTo(i){const cur=document.body.dataset.v;const from=document.query
   if(t<1)requestAnimationFrame(f);else{lay.remove();const to=document.querySelector(`section[data-v=${RING[i]}]`);if(to)to.style.visibility='';glitching=false}};
  requestAnimationFrame(f);vib()}
 // ---------- swipe navigation + dial ----------
-const RING=['home','money','tasks','cal'],RNAME=['ホーム','家計簿','やること','カレンダー'];
+const RING=['home','money','tasks','cal'],RNAME=['ホーム','家計簿','タスク','カレンダー'];
 let dialPos=0,dialAnim=0;
 function drawDial(pos){const nav=$('tabs'),W=nav.clientWidth,cx=W/2,top=30,Rc=Math.max(420,W*1.25),STEP=Math.asin(Math.min(.9,(W*.25)/Rc));
  const arc=$('dialArc');let h='';
@@ -957,7 +994,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');i
 })();
 
 // ---------- routing ----------
-const VIEWS={home:'ホーム',chat:'チャット',money:'家計簿',tasks:'やること',cal:'カレンダー',setup:'設定'};
+const VIEWS={home:'ホーム',chat:'チャット',money:'家計簿',tasks:'タスク',cal:'カレンダー',setup:'設定'};
 let prevV='';
 function route(){const v=location.hash.slice(1) in VIEWS?location.hash.slice(1):'home';
  if(prevV==='chat'&&v==='home'&&!RM.matches){document.body.classList.add('emerge');setTimeout(()=>document.body.classList.remove('emerge'),850)}
