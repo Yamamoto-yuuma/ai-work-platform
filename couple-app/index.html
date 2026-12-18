@@ -1012,7 +1012,7 @@ addEventListener('hashchange',route);route();render();
   x.globalAlpha=.35;x.strokeStyle=hc;x.lineWidth=1;x.beginPath();x.arc(cx,cx,R,0,7);x.stroke();x.globalAlpha=1}
  // starry sky (chat background)
  let SK=null,shoot=null;
- function sky(W,H){const n=Math.round(W*H/700),R=Math.hypot(W,H)*.62,st=[];
+ function sky(W,H){const n=Math.round(W*H/460),R=Math.hypot(W,H)*.98,st=[];
   for(let i=0;i<n;i++){const r=Math.sqrt(Math.random())*R,a=Math.random()*Math.PI*2,m=Math.random();
    st.push({r,a,s:m<.8?1:m<.96?1.5:2.4,b:.45+Math.random()*.55,tw:Math.random()*Math.PI*2,tv:.6+Math.random()*2.2,c:m>.97?(Math.random()<.5?'#ffd9a8':'#bfe9ff'):'#e8fbff'})}
   // a faint band of tiny stars, like the Milky Way
@@ -1023,7 +1023,7 @@ addEventListener('hashchange',route);route();render();
   if(c.width!==Math.round(W*d)||c.height!==Math.round(H*d)){c.width=Math.round(W*d);c.height=Math.round(H*d)}
   if(!SK||SK.W!==W||SK.H!==H)SK=sky(W,H);
   const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,W,H);
-  const cx=W*.5,cy=H*.38,rot=t/600000*Math.PI*2,ts=t/1000;
+  const cx=W*.5,cy=H*.08,rot=t/200000*Math.PI*2,ts=t/1000;
   const g=x.createRadialGradient(W*.75,H*.2,0,W*.75,H*.2,W*.9);g.addColorStop(0,'rgba(60,120,170,.16)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
   const g2=x.createRadialGradient(W*.15,H*.85,0,W*.15,H*.85,W*.8);g2.addColorStop(0,'rgba(127,246,255,.06)');g2.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g2;x.fillRect(0,0,W,H);
   for(const p of SK.st){const a=p.a+rot,px=cx+Math.cos(a)*p.r,py=cy+Math.sin(a)*p.r;if(px<-3||py<-3||px>W+3||py>H+3)continue;
