@@ -60,7 +60,7 @@ section[data-v]{display:none}section[data-v].on{display:grid;gap:12px}
 .hero{display:grid;justify-items:center;gap:4px;padding:0 0 6px}
 .orb{position:relative;width:min(300px,78vw);aspect-ratio:1}
 .orb svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.orb canvas{position:absolute;left:-60%;top:-60%;width:220%;height:220%;pointer-events:none}
+.orb canvas{position:absolute;left:-35%;top:-35%;width:170%;height:170%;pointer-events:none}
 .orb .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .orb .n{font-family:"Chakra Petch",sans-serif;font-weight:500;font-size:min(96px,25vw);line-height:1;color:var(--hi);text-shadow:0 0 6px #000,0 0 22px color-mix(in srgb,var(--hi) 45%,transparent)}
 .orb .t,.orb .d{text-shadow:0 0 6px #000,0 0 3px #000}
@@ -865,58 +865,15 @@ addEventListener('hashchange',route);route();render();
  const G=[];for(let lo=-180;lo<180;lo+=30)for(let la=-87;la<=87;la+=3)G.push([lo,la]);for(let la=-60;la<=60;la+=30)for(let lo=-180;lo<180;lo+=3)G.push([lo,la]);
  const GP=G.map(([lo,la])=>[Math.cos(la*D)*Math.cos(lo*D),Math.sin(la*D),Math.cos(la*D)*Math.sin(lo*D)]);
  const rm=matchMedia('(prefers-reduced-motion: reduce)');let raf=0,hc='';
- // planets that orbit the globe: orbit radius (×R), period (s), tilt, phase, size (×R), kind
- const PL=[{o:1.22,b:.32,f:-.5,p:20,ph:.5,r:.075,k:'moon'},{o:1.45,b:.26,f:.62,p:34,ph:2.1,r:.12,k:'ring'},{o:1.6,b:.22,f:-1.12,p:50,ph:4.1,r:.085,k:'mars'}];
- const orb3=(p,a,cx,R)=>{const u=Math.cos(a)*p.o*R,v=Math.sin(a)*p.o*p.b*R,cf=Math.cos(p.f),sf=Math.sin(p.f);return[cx+u*cf-v*sf,cx+u*sf+v*cf,Math.sin(a)]};
- let MET=[],nextMet=0,lastT=0;
- function planet(x,p,px,py,rr){
-  if(p.k==='ring'){x.save();x.translate(px,py);x.rotate(-.35);x.strokeStyle='rgba(255,207,140,.55)';x.lineWidth=rr*.22;x.beginPath();x.ellipse(0,0,rr*2.1,rr*.55,0,Math.PI,2*Math.PI);x.stroke();x.restore()}
-  const col=p.k==='moon'?['#f4f7f8','#9aa7ab','#2b3336']:p.k==='ring'?['#ffe3b5','#d99a4a','#3a2610']:['#ffc2a6','#d0583c','#3a120a'];
-  const g=x.createRadialGradient(px-rr*.4,py-rr*.4,rr*.1,px,py,rr*1.05);g.addColorStop(0,col[0]);g.addColorStop(.55,col[1]);g.addColorStop(1,col[2]);
-  x.fillStyle=g;x.beginPath();x.arc(px,py,rr,0,7);x.fill();
-  if(p.k==='moon'){x.fillStyle='rgba(60,70,74,.35)';for(const[a,b,c]of[[-.3,.2,.22],[.3,-.25,.16],[.1,.45,.12]]){x.beginPath();x.arc(px+a*rr,py+b*rr,c*rr,0,7);x.fill()}}
-  if(p.k==='mars'){x.strokeStyle='rgba(255,230,210,.25)';x.lineWidth=rr*.12;x.beginPath();x.arc(px,py,rr*.7,Math.PI*1.1,Math.PI*1.7);x.stroke()}
-  if(p.k==='ring'){x.save();x.translate(px,py);x.rotate(-.35);x.strokeStyle='rgba(255,207,140,.75)';x.lineWidth=rr*.22;x.beginPath();x.ellipse(0,0,rr*2.1,rr*.55,0,0,Math.PI);x.stroke();x.restore()}
-  const h=x.createRadialGradient(px,py,rr,px,py,rr*2.2);h.addColorStop(0,p.k==='moon'?'rgba(220,240,255,.18)':p.k==='ring'?'rgba(255,184,77,.18)':'rgba(255,120,90,.16)');h.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=h;x.beginPath();x.arc(px,py,rr*2.2,0,7);x.fill()}
- function meteor(x,m,t){const k=(t-m.t0)/1000;const hx=m.x+m.vx*k,hy=m.y+m.vy*k,L=m.len,sp=Math.hypot(m.vx,m.vy),ux=m.vx/sp,uy=m.vy/sp;
-  const tg=x.createLinearGradient(hx,hy,hx-ux*L,hy-uy*L);tg.addColorStop(0,`rgba(255,236,200,${.95*m.a})`);tg.addColorStop(.25,`rgba(255,170,80,${.55*m.a})`);tg.addColorStop(1,'rgba(127,246,255,0)');
-  x.strokeStyle=tg;x.lineCap='round';x.lineWidth=m.s*1.6;x.beginPath();x.moveTo(hx,hy);x.lineTo(hx-ux*L,hy-uy*L);x.stroke();
-  const gl=x.createRadialGradient(hx,hy,0,hx,hy,m.s*5);gl.addColorStop(0,`rgba(255,220,170,${.8*m.a})`);gl.addColorStop(1,'rgba(255,150,60,0)');x.fillStyle=gl;x.beginPath();x.arc(hx,hy,m.s*5,0,7);x.fill();
-  x.save();x.translate(hx,hy);x.rotate(k*m.spin);x.fillStyle=`rgba(90,70,60,${m.a})`;x.strokeStyle=`rgba(255,200,140,${.8*m.a})`;x.lineWidth=.8;x.beginPath();
-  m.shape.forEach((r,i)=>{const a=i/m.shape.length*Math.PI*2;x[i?'lineTo':'moveTo'](Math.cos(a)*r*m.s,Math.sin(a)*r*m.s)});x.closePath();x.fill();x.stroke();x.restore();
-  return hx>-80&&hx<x.canvas.clientWidth+80&&hy>-80&&hy<x.canvas.clientWidth+80}
- function spawn(w,t){const side=Math.random()*4|0,sp=(140+Math.random()*180)*(w/660),ang=Math.random()*Math.PI*2;
-  // start on an edge, head roughly across the globe area
-  const sx=side===0?-40:side===1?w+40:Math.random()*w,sy=side===2?-40:side===3?w+40:Math.random()*w*.7;
-  const tx=w*(.2+Math.random()*.6),ty=w*(.2+Math.random()*.6),dx=tx-sx,dy=ty-sy,dl=Math.hypot(dx,dy);
-  return{t0:t,x:sx,y:sy,vx:dx/dl*sp,vy:dy/dl*sp,len:40+Math.random()*80,s:1.4+Math.random()*1.8,a:.7+Math.random()*.3,spin:(Math.random()-.5)*6,front:Math.random()<.6,
-   shape:Array.from({length:7},()=>.7+Math.random()*.5)}}
  function draw(t){const c=document.querySelector('.orb canvas');if(!c)return;const w=c.clientWidth;if(!w)return;const d=Math.min(2,devicePixelRatio||1);
   if(c.width!==Math.round(w*d)){c.width=c.height=Math.round(w*d)}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,w);
-  hc=getComputedStyle(c).getPropertyValue('--hi').trim()||'#7ff6ff';const cx=w/2,R=w*.31,rot=t/40000*Math.PI*2+2.2,tl=-.42,ct=Math.cos(tl),st=Math.sin(tl),cr=Math.cos(rot),sr=Math.sin(rot);
+  hc=getComputedStyle(c).getPropertyValue('--hi').trim()||'#7ff6ff';const cx=w/2,R=w*.4,rot=t/40000*Math.PI*2+2.2,tl=-.42,ct=Math.cos(tl),st=Math.sin(tl),cr=Math.cos(rot),sr=Math.sin(rot);
   const pr=([X,Y,Z])=>{const x1=X*cr-Z*sr,z1=X*sr+Z*cr;return[x1,Y*ct-z1*st,Y*st+z1*ct]};
-  // planet positions (3D orbit, z>0 is in front of the globe)
-  const pos=PL.map(p=>{const[px,py,z]=orb3(p,t/1000/p.p*Math.PI*2+p.ph,cx,R);return{p,px,py,z,rr:p.r*R*(1+z*.2)}});
-  // meteors: random timing
-  if(!rm.matches){if(t-lastT>1000)nextMet=t+1500;lastT=t;if(!nextMet)nextMet=t+2500;
-   if(t>=nextMet){MET.push(spawn(w,t));if(Math.random()<.15)for(let i=0;i<2+(Math.random()*3|0);i++)MET.push(spawn(w,t+i*180));nextMet=t+3500+Math.random()*8000}}
-  // orbit paths
-  x.strokeStyle=hc;x.lineWidth=.8;x.setLineDash([1.5,5]);
-  for(const p of PL){x.globalAlpha=.22;x.beginPath();for(let i=0;i<=72;i++){const[X,Y]=orb3(p,i/72*Math.PI*2,cx,R);i?x.lineTo(X,Y):x.moveTo(X,Y)}x.stroke()}
-  x.setLineDash([]);x.globalAlpha=1;
-  // behind the globe
-  for(const q of pos)if(q.z<0)planet(x,q.p,q.px,q.py,q.rr);
-  MET=MET.filter(m=>t<m.t0||m.front||meteor(x,m,t));
-  // globe body (hides what is behind it)
-  const bd=x.createRadialGradient(cx,cx,R*.1,cx,cx,R);bd.addColorStop(0,'rgba(0,18,22,.92)');bd.addColorStop(1,'rgba(0,8,10,.96)');x.fillStyle=bd;x.beginPath();x.arc(cx,cx,R,0,7);x.fill();
   const g=x.createRadialGradient(cx,cx,R*.2,cx,cx,R*1.25);g.addColorStop(0,'rgba(127,246,255,.05)');g.addColorStop(.8,'rgba(127,246,255,.07)');g.addColorStop(1,'rgba(127,246,255,0)');x.fillStyle=g;x.beginPath();x.arc(cx,cx,R*1.25,0,7);x.fill();
   x.fillStyle=hc;
   for(const q of GP){const[a,b,z]=pr(q);if(z<0)continue;x.globalAlpha=.06+z*.1;x.fillRect(cx+a*R,cx-b*R,1,1)}
   for(const q of P){const[a,b,z]=pr(q);if(z<-.15){x.globalAlpha=.05;x.fillRect(cx+a*R,cx-b*R,1,1);continue}x.globalAlpha=.16+Math.max(0,z)*.6;const s=z>.3?1.7:1.2;x.fillRect(cx+a*R-s/2,cx-b*R-s/2,s,s)}
-  x.globalAlpha=.35;x.strokeStyle=hc;x.lineWidth=1;x.beginPath();x.arc(cx,cx,R,0,7);x.stroke();x.globalAlpha=1;
-  // in front of the globe
-  for(const q of pos)if(q.z>=0)planet(x,q.p,q.px,q.py,q.rr);
-  MET=MET.filter(m=>t<m.t0||!m.front||meteor(x,m,t));x.globalAlpha=1}
+  x.globalAlpha=.35;x.strokeStyle=hc;x.lineWidth=1;x.beginPath();x.arc(cx,cx,R,0,7);x.stroke();x.globalAlpha=1}
  // starry sky (chat background)
  let SK=null,shoot=null;
  function sky(W,H){const n=Math.round(W*H/700),R=Math.hypot(W,H)*.62,st=[];
