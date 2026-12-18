@@ -17,14 +17,26 @@
 [hidden]{display:none!important}
 input[type=number]{-moz-appearance:textfield;appearance:textfield}input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 html{background:var(--bg)}
-body{margin:0 auto;max-width:560px;min-height:100dvh;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px;background-attachment:fixed;color:var(--ink);font:15px/1.55 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip;font-feature-settings:"palt"}
+.fx{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.fx .g{position:absolute;inset:-52px;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px;animation:drift 24s linear infinite}
+.fx .s{position:absolute;left:0;right:0;height:140px;top:-140px;background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--hi) 7%,transparent) 70%,color-mix(in srgb,var(--hi) 22%,transparent) 99%,transparent);animation:scan 9s linear infinite}
+.fx canvas{position:absolute;inset:0;width:100%;height:100%}
+@keyframes drift{to{transform:translate(26px,26px)}}
+@keyframes scan{to{transform:translateY(calc(100vh + 140px))}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{opacity:.35;r:20px}}
+.orb .spin{transform-box:view-box;transform-origin:150px 150px;animation:spin 120s linear infinite}
+.orb .halo{animation:pulse 2.8s ease-in-out infinite}
+.bar,main{position:relative;z-index:1}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body{margin:0 auto;max-width:560px;min-height:100dvh;background:transparent;color:var(--ink);font:15px/1.55 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip;font-feature-settings:"palt"}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
 :focus-visible{outline:1.5px solid var(--hi);outline-offset:3px}
 .dm{font-family:"Chakra Petch","Noto Sans JP",sans-serif;font-weight:500}
 
-.bar{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:8px;padding:calc(12px + env(safe-area-inset-top)) 20px 10px}
+.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:calc(6px + env(safe-area-inset-top)) 12px 0}
 .bar h1{margin:0;font-size:22px;font-weight:500;line-height:1.2;flex:1}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--mute)}
 .bar h1{letter-spacing:.04em}.dot.on{background:var(--hi);box-shadow:0 0 8px var(--hi)}
@@ -182,8 +194,9 @@ section[data-v=chat].on{display:flex;flex-direction:column;gap:10px;min-height:c
  <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></symbol>
 </svg>
 
+<div class="fx" aria-hidden="true"><div class="g"></div><div class="s"></div><canvas id="fx"></canvas></div>
 <header class="bar">
- <h1 id="vt">ホーム</h1>
+ <h1 id="vt" class="vh">ホーム</h1><span class="sp"></span>
  <span class="dot" id="sync" title="接続中"></span>
  <a class="ib" href="#setup" aria-label="設定"><svg><use href="#i-gear"/></svg></a>
 </header>
@@ -503,7 +516,7 @@ function alerts(){
  return out.sort((a,b)=>a.d-b.d);
 }
 function orbit(f,title,num,sub,label){f=Math.max(0,Math.min(1,f));const C=2*Math.PI*124,ang=(f*360-90)*Math.PI/180,px=150+124*Math.cos(ang),py=150+124*Math.sin(ang);
- return`<div class="orb"><svg viewBox="0 0 300 300" role="img" aria-label="${esc(title)} ${esc(num)}日 ${esc(label)}"><circle cx="150" cy="150" r="142" fill="none" stroke="currentColor" style="color:var(--hi)" stroke-opacity=".35" stroke-width="7" stroke-dasharray="1 13.87"/><circle cx="150" cy="150" r="124" fill="none" stroke="var(--hi)" stroke-opacity=".15" stroke-width="2"/>${f>0?`<circle cx="150" cy="150" r="124" fill="none" stroke="var(--hi)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="${(f*C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 150 150)"/>`:''}<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="15" fill="var(--hi)" fill-opacity=".14"/><circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="6" fill="var(--hi)"/><circle cx="150" cy="150" r="98" fill="none" stroke="var(--hi)" stroke-opacity=".1" stroke-dasharray="4 6"/><path d="M150 2v10M150 288v10M2 150h10M288 150h10" stroke="var(--hi)" stroke-width="1.5"/></svg><div class="c"><div class="t">${esc(title)}</div><div class="n">${esc(num)}</div><div class="d">${sub}</div></div></div>`}
+ return`<div class="orb"><svg viewBox="0 0 300 300" role="img" aria-label="${esc(title)} ${esc(num)}日 ${esc(label)}"><g class="spin"><circle cx="150" cy="150" r="142" fill="none" stroke="var(--hi)" stroke-opacity=".35" stroke-width="7" stroke-dasharray="1 13.87"/></g><circle cx="150" cy="150" r="124" fill="none" stroke="var(--hi)" stroke-opacity=".15" stroke-width="2"/>${f>0?`<circle cx="150" cy="150" r="124" fill="none" stroke="var(--hi)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="${(f*C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 150 150)"/>`:''}<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="15" fill="var(--hi)" fill-opacity=".16" class="halo"/><circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="6" fill="var(--hi)"/><g class="spin" style="animation-duration:60s;animation-direction:reverse"><circle cx="150" cy="150" r="98" fill="none" stroke="var(--hi)" stroke-opacity=".12" stroke-dasharray="4 6"/></g><path d="M150 2v10M150 288v10M2 150h10M288 150h10" stroke="var(--hi)" stroke-width="1.5"/></svg><div class="c"><div class="t">${esc(title)}</div><div class="n">${esc(num)}</div><div class="d">${sub}</div></div></div>`}
 function renderHome(){
  const e=annivs().find(x=>daysTo(x.next)>=0);
  if(e){const d=daysTo(e.next);const s=stepsOf(e.id);const nx=s?.steps.find(x=>!x.done);
@@ -777,6 +790,23 @@ function route(){const v=location.hash.slice(1) in VIEWS?location.hash.slice(1):
  $('vt').textContent=v==='home'&&partner()?`${nm(me)} × ${nm(partner())}`:VIEWS[v];
  if(v==='setup')fillSet();window.scrollTo(0,0)}
 addEventListener('hashchange',route);route();render();
+
+
+// ---------- background motion ----------
+(()=>{const c=$('fx'),x=c.getContext('2d');if(!x)return;const rm=matchMedia('(prefers-reduced-motion: reduce)');let W,H,P=[],raf=0;
+ const col=()=>getComputedStyle(document.documentElement).getPropertyValue('--hi').trim()||'#7ff6ff';let hc=col();
+ function size(){const d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);
+  const n=Math.round(Math.min(46,W*H/16000));P=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.18,vy:(Math.random()-.5)*.18,r:Math.random()*1.4+.4,t:Math.random()*6}))}
+ function draw(move){x.clearRect(0,0,W,H);x.fillStyle=hc;x.strokeStyle=hc;
+  for(const p of P){if(move){p.x=(p.x+p.vx+W)%W;p.y=(p.y+p.vy+H)%H;p.t+=.02}x.globalAlpha=.25+.35*Math.abs(Math.sin(p.t));x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()}
+  x.lineWidth=.6;for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<90){x.globalAlpha=(1-d/90)*.18;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke()}}x.globalAlpha=1}
+ const loop=()=>{draw(true);raf=requestAnimationFrame(loop)};
+ const go=()=>{cancelAnimationFrame(raf);if(rm.matches||document.hidden){draw(false)}else loop()};
+ const ro=new ResizeObserver(()=>{size();go()});ro.observe(document.documentElement);
+ rm.addEventListener?.('change',go);document.addEventListener('visibilitychange',go);
+ new MutationObserver(()=>{hc=col()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+ size();go();
+})();
 
 // ---------- boot ----------
 (async()=>{
