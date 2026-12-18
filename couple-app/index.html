@@ -11,7 +11,7 @@
 <style>
 :root{color-scheme:dark;
 --bg:#000;--surf:rgba(127,246,255,.045);--ink:#d8f7fa;--mute:#7fb7bd;--line:rgba(127,246,255,.2);--soft:rgba(127,246,255,.1);
---hi:#7ff6ff;--onhi:#04080a;--main:#ffb84d;--sup:#7ff6ff;--acc:#ffb84d;--over:#ff6b7a;--tab:64px;--grid:rgba(127,246,255,.045);--sheet:#08141a}
+--hi:#7ff6ff;--onhi:#04080a;--main:#ffb84d;--sup:#7ff6ff;--acc:#ffb84d;--over:#ff6b7a;--tab:92px;--grid:rgba(127,246,255,.045);--sheet:#08141a}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 input[type=number]{-moz-appearance:textfield;appearance:textfield}input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
@@ -39,11 +39,29 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 main{padding:4px 18px calc(var(--tab) + 44px + env(safe-area-inset-bottom))}
 section[data-v]{display:none}section[data-v].on{display:grid;gap:12px}
 
-.tabs{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:6;max-width:536px;margin:0 auto;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:32px;display:grid;grid-template-columns:repeat(5,1fr);height:var(--tab)}
-.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10px;color:var(--mute);text-decoration:none}
-.tabs a[aria-current=page]{color:var(--hi)}
-.fab{justify-self:center;align-self:center;width:50px;height:50px;border-radius:50%;border:1px solid var(--hi);background:var(--soft);color:var(--hi);display:grid;place-items:center;box-shadow:0 0 18px color-mix(in srgb,var(--hi) 35%,transparent)}
+.dial{position:fixed;left:0;right:0;bottom:0;z-index:6;max-width:560px;margin:0 auto;height:calc(var(--tab) + env(safe-area-inset-bottom));touch-action:pan-y;user-select:none;-webkit-user-select:none;background:linear-gradient(to top,#000 55%,rgba(0,0,0,0))}
+.dial-arc{position:absolute;inset:0;width:100%;height:var(--tab);overflow:visible;pointer-events:none}
+#dialNodes a{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;display:grid;place-items:center;color:var(--mute);text-decoration:none;will-change:transform,opacity}
+#dialNodes a svg{width:19px;height:19px}
+#dialNodes a::before{content:"";position:absolute;inset:8px;border-radius:50%;border:1px solid var(--line);background:#000;transition:inset .3s,border-color .3s,box-shadow .3s}
+#dialNodes a svg{position:relative}
+#dialNodes a[aria-current=page]{color:var(--hi)}
+#dialNodes a[aria-current=page]::before{inset:0;border-color:var(--hi);background:radial-gradient(circle,rgba(127,246,255,.18),#000 70%);box-shadow:0 0 18px rgba(127,246,255,.45),inset 0 0 10px rgba(127,246,255,.25)}
+.dial-lbl{position:absolute;left:50%;top:58px;transform:translateX(-50%);display:grid;grid-template-columns:auto auto auto;align-items:center;justify-items:center;column-gap:10px;pointer-events:none;white-space:nowrap}
+.dial-lbl b{font-weight:500;font-size:12.5px;letter-spacing:.08em;color:var(--ink)}
+.dial-lbl small{grid-column:1/-1;font-family:"Chakra Petch",sans-serif;font-size:9.5px;letter-spacing:.2em;color:var(--mute);margin-top:1px}
+.chev{font-style:normal;color:var(--hi);opacity:.6;font-size:14px;line-height:1;animation:chev 2.4s ease-in-out infinite}
+.chev.l{animation-name:chevL}
+@keyframes chev{50%{transform:translateX(3px);opacity:1}}@keyframes chevL{50%{transform:translateX(-3px);opacity:1}}
+.fab{position:fixed;right:max(12px,calc(50% - 268px));bottom:calc(20px + env(safe-area-inset-bottom));z-index:7;width:48px;height:48px;border-radius:50%;border:1px solid var(--hi);background:radial-gradient(circle,rgba(127,246,255,.22),rgba(0,10,12,.92) 70%);color:var(--hi);display:grid;place-items:center;box-shadow:0 0 22px color-mix(in srgb,var(--hi) 40%,transparent)}
 .fab svg{width:24px;height:24px;stroke-width:2}
+body[data-v=chat] .dial,body[data-v=chat] .fab{display:none}
+body[data-v=chat] .composer{bottom:calc(14px + env(safe-area-inset-bottom))}
+html,body,main{touch-action:pan-y}
+section.sw{transition:transform .26s cubic-bezier(.4,0,.9,.6),opacity .26s;will-change:transform}
+section.from-r{animation:fromR .42s cubic-bezier(.2,.8,.2,1)}section.from-l{animation:fromL .42s cubic-bezier(.2,.8,.2,1)}
+@keyframes fromR{from{transform:perspective(900px) translateX(70%) rotateY(-28deg);opacity:0;filter:blur(6px)}}
+@keyframes fromL{from{transform:perspective(900px) translateX(-70%) rotateY(28deg);opacity:0;filter:blur(6px)}}
 
 .card{background:var(--surf);border-radius:0;padding:16px;border:1px solid var(--line);clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%)}
 .card h3{margin:0 0 8px;font-size:13px;font-weight:500;color:var(--mute)}
@@ -173,7 +191,7 @@ body.thinking .mer{animation-duration:1.3s}
 body.dive #warp{display:block}
 body.dive .orb{transition:transform .75s cubic-bezier(.7,0,.95,.45),filter .75s;transform:scale(7);filter:brightness(1.8)}
 body.dive section[data-v=home]>:not(.hero),body.dive .hero .next,body.dive .bar,body.dive .orb svg{transition:opacity .35s;opacity:0}
-body.dive .tabs{transition:opacity .3s;opacity:0}
+body.dive .dial,body.dive .fab{transition:opacity .3s;opacity:0}
 body.emerge .orb{animation:emerge .8s cubic-bezier(.2,.8,.2,1)}
 @keyframes emerge{from{transform:scale(5);opacity:0;filter:brightness(2)}}
 section[data-v=chat].on.enter{animation:chatIn .7s cubic-bezier(.2,.8,.2,1)}
@@ -336,13 +354,17 @@ section[data-v=chat].on{display:flex;flex-direction:column;gap:10px;min-height:c
 </section>
 </main>
 
-<nav class="tabs" id="tabs">
- <a href="#home"><svg><use href="#i-home"/></svg>ホーム</a>
- <a href="#money"><svg><use href="#i-yen"/></svg>家計簿</a>
- <button class="fab" id="fab" aria-label="追加"><svg><use href="#i-plus"/></svg></button>
- <a href="#tasks"><svg><use href="#i-list"/></svg>やること</a>
- <a href="#cal"><svg><use href="#i-cal"/></svg>カレンダー</a>
+<nav class="dial" id="tabs" aria-label="画面の切り替え">
+ <svg class="dial-arc" id="dialArc" aria-hidden="true"></svg>
+ <div id="dialNodes">
+  <a href="#home" data-i="0" aria-label="ホーム"><svg><use href="#i-home"/></svg></a>
+  <a href="#money" data-i="1" aria-label="家計簿"><svg><use href="#i-yen"/></svg></a>
+  <a href="#tasks" data-i="2" aria-label="やること"><svg><use href="#i-list"/></svg></a>
+  <a href="#cal" data-i="3" aria-label="カレンダー"><svg><use href="#i-cal"/></svg></a>
+ </div>
+ <div class="dial-lbl" aria-hidden="true"><i class="chev l">‹</i><b id="dialName">ホーム</b><i class="chev r">›</i><small id="dialIdx">01 / 04</small></div>
 </nav>
+<button class="fab" id="fab" aria-label="追加"><svg><use href="#i-plus"/></svg></button>
 
 <!-- action sheet -->
 <dialog class="sheet" id="shAct">
@@ -847,6 +869,60 @@ function dive(){if(diving)return;const chat=document.querySelector('section[data
   if(t<1)requestAnimationFrame(frame);else{x.clearRect(0,0,W,H);c.style.display='';diving=false}};
  c.style.display='block';requestAnimationFrame(frame)}
 
+
+// ---------- swipe navigation + dial ----------
+const RING=['home','money','tasks','cal'],RNAME=['ホーム','家計簿','やること','カレンダー'];
+let dialPos=0,dialAnim=0;
+function drawDial(pos){const nav=$('tabs'),W=nav.clientWidth,cx=W/2,top=30,Rc=Math.max(420,W*1.25),STEP=Math.asin(Math.min(.9,(W*.25)/Rc));
+ const arc=$('dialArc');let h='';
+ const ang=i=>(i-pos)*STEP,pt=(a,r=Rc)=>[cx+r*Math.sin(a),top+Rc-r*Math.cos(a)];
+ // main arc + glow
+ const[a0x,a0y]=pt(-1.2*STEP*2),[a1x,a1y]=pt(1.2*STEP*2);
+ h+=`<path d="M${a0x} ${a0y}A${Rc} ${Rc} 0 0 1 ${a1x} ${a1y}" fill="none" stroke="#7ff6ff" stroke-opacity=".28" stroke-width="1"/>`;
+ // ticks that rotate with the dial
+ for(let k=-40;k<=40;k++){const a=(k/4-pos)*STEP;if(Math.abs(a)>STEP*2.3)continue;const big=k%4===0,[x1,y1]=pt(a,Rc+ (big?7:4)),[x2,y2]=pt(a,Rc+12);
+  h+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#7ff6ff" stroke-opacity="${(big?.55:.25)*(1-Math.abs(a)/(STEP*2.4))}" stroke-width="1"/>`}
+ // pointer at the top
+ h+=`<path d="M${cx-5} ${top-31}L${cx+5} ${top-31}L${cx} ${top-25}Z" fill="#7ff6ff" opacity=".8"/>`;
+ arc.innerHTML=h;
+ for(const a of $('dialNodes').children){const i=+a.dataset.i,an=ang(i),[x,y]=pt(an),f=Math.abs(i-pos);
+  a.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${(1-Math.min(f,2)*.12).toFixed(3)})`;a.style.opacity=f>1.6?0:(1-f*.35).toFixed(2);a.style.pointerEvents=f>1.4?'none':'';a.tabIndex=f>1.4?-1:0}
+ const n=Math.max(0,Math.min(3,Math.round(pos)));$('dialName').textContent=RNAME[n];$('dialIdx').textContent=`0${n+1} / 04`}
+function tweenDial(to){cancelAnimationFrame(dialAnim);const from=dialPos,t0=performance.now(),D=RM.matches?0:420;
+ const step=now=>{const k=D?Math.min(1,(now-t0)/D):1,e=1-Math.pow(1-k,3);dialPos=from+(to-from)*e;drawDial(dialPos);if(k<1)dialAnim=requestAnimationFrame(step)};dialAnim=requestAnimationFrame(step)}
+let lastRing=0;
+window.__dialTo=v=>{const i=RING.indexOf(v);if(i<0)return;const dir=i-lastRing;lastRing=i;tweenDial(i);
+ if(dir&&!RM.matches&&!swipeEntering){const sec=document.querySelector(`section[data-v=${v}]`);sec.classList.remove('from-r','from-l');void sec.offsetWidth;sec.classList.add(dir>0?'from-r':'from-l');setTimeout(()=>sec.classList.remove('from-r','from-l'),450)}
+ swipeEntering=false};
+addEventListener('resize',()=>drawDial(dialPos));
+let swipeEntering=false;
+function goRing(i,dir){location.hash=RING[i]}
+// swipe anywhere on the page (main) or on the dial
+(()=>{let st=null,blockClick=false;
+ const skip=e=>e.target.closest('input,textarea,select,dialog,.hints,.fab,.bar,[data-noswipe]');
+ const onDown=e=>{if(e.button>0||skip(e))return;const v=document.body.dataset.v,i=RING.indexOf(v);if(i<0)return;
+  st={x:e.clientX,y:e.clientY,t:performance.now(),i,dx:0,mode:null,id:e.pointerId,sec:document.querySelector(`section[data-v=${v}]`),onDial:!!e.target.closest('.dial')}};
+ const onMove=e=>{if(!st||e.pointerId!==st.id)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;
+  if(!st.mode){if(Math.hypot(dx,dy)<10)return;st.mode=Math.abs(dx)>Math.abs(dy)*1.2?'h':'v';if(st.mode==='h'){try{e.target.setPointerCapture?.(e.pointerId)}catch(_){}}}
+  if(st.mode!=='h')return;e.preventDefault();const W=innerWidth;let d=st.onDial?dx*1.6:dx;
+  const edge=(st.i===0&&d>0)||(st.i===RING.length-1&&d<0);if(edge)d*=.3;st.dx=d;
+  if(!RM.matches)st.sec.style.transform=`perspective(900px) translateX(${d*.85}px) rotateY(${(-d/W*22).toFixed(2)}deg)`,st.sec.style.opacity=String(1-Math.min(.6,Math.abs(d)/W*.7));
+  dialPos=st.i-d/W;cancelAnimationFrame(dialAnim);drawDial(dialPos)};
+ const onUp=e=>{if(!st||e.pointerId!==st.id)return;const s=st;st=null;if(s.mode!=='h')return;blockClick=true;setTimeout(()=>blockClick=false,50);
+  const W=innerWidth,v=s.dx/Math.max(1,performance.now()-s.t),dir=s.dx<0?1:-1,ni=s.i+dir;
+  const go=(Math.abs(s.dx)>W*.22||Math.abs(v)>.45)&&ni>=0&&ni<RING.length;
+  if(go&&!RM.matches){s.sec.classList.add('sw');s.sec.style.transform=`perspective(900px) translateX(${-dir*W}px) rotateY(${dir*28}deg)`;s.sec.style.opacity='0';
+   setTimeout(()=>{s.sec.classList.remove('sw');s.sec.style.transform='';s.sec.style.opacity='';goRing(ni)},240);vib()}
+  else if(go){goRing(ni)}
+  else{s.sec.classList.add('sw');s.sec.style.transform='';s.sec.style.opacity='';setTimeout(()=>s.sec.classList.remove('sw'),280);tweenDial(s.i)}};
+ document.addEventListener('pointerdown',onDown);
+ addEventListener('pointermove',onMove,{passive:false});addEventListener('pointerup',onUp);addEventListener('pointercancel',e=>{if(st&&st.sec){st.sec.style.transform='';st.sec.style.opacity=''}st=null;tweenDial(lastRing)});
+ addEventListener('click',e=>{if(blockClick){e.preventDefault();e.stopPropagation()}},true);
+ // arrow keys move between screens
+ addEventListener('keydown',e=>{if(e.target.closest?.('input,textarea,select,dialog')||e.metaKey||e.ctrlKey||e.altKey)return;const i=RING.indexOf(document.body.dataset.v);if(i<0)return;
+  if(e.key==='ArrowRight'&&i<3)goRing(i+1);else if(e.key==='ArrowLeft'&&i>0)goRing(i-1)});
+})();
+
 // ---------- routing ----------
 const VIEWS={home:'ホーム',chat:'チャット',money:'家計簿',tasks:'やること',cal:'カレンダー',setup:'設定'};
 let prevV='';
@@ -854,7 +930,8 @@ function route(){const v=location.hash.slice(1) in VIEWS?location.hash.slice(1):
  if(prevV==='chat'&&v==='home'&&!RM.matches){document.body.classList.add('emerge');setTimeout(()=>document.body.classList.remove('emerge'),850)}
  prevV=v;document.body.dataset.v=v;
  for(const s of document.querySelectorAll('section[data-v]'))s.classList.toggle('on',s.dataset.v===v);
- for(const a of document.querySelectorAll('.tabs a'))if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+ for(const a of document.querySelectorAll('#dialNodes a'))if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+ window.__dialTo?.(v);
  $('vt').textContent=v==='home'&&partner()?`${nm(me)} × ${nm(partner())}`:VIEWS[v];
  if(v==='setup')fillSet();window.scrollTo(0,0)}
 addEventListener('hashchange',route);route();render();
