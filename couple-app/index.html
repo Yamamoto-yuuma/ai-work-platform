@@ -865,16 +865,31 @@ addEventListener('hashchange',route);route();render();
   for(const q of P){const[a,b,z]=pr(q);if(z<-.15){x.globalAlpha=.05;x.fillRect(cx+a*R,cx-b*R,1,1);continue}x.globalAlpha=.16+Math.max(0,z)*.6;const s=z>.3?1.7:1.2;x.fillRect(cx+a*R-s/2,cx-b*R-s/2,s,s)}
   x.globalAlpha=.35;x.strokeStyle=hc;x.lineWidth=1;x.beginPath();x.arc(cx,cx,R,0,7);x.stroke();x.globalAlpha=1}
 
- // seen from inside the globe (chat background)
+ // starry sky (chat background)
+ let SK=null,shoot=null;
+ function sky(W,H){const n=Math.round(W*H/700),R=Math.hypot(W,H)*.62,st=[];
+  for(let i=0;i<n;i++){const r=Math.sqrt(Math.random())*R,a=Math.random()*Math.PI*2,m=Math.random();
+   st.push({r,a,s:m<.8?1:m<.96?1.5:2.4,b:.45+Math.random()*.55,tw:Math.random()*Math.PI*2,tv:.6+Math.random()*2.2,c:m>.97?(Math.random()<.5?'#ffd9a8':'#bfe9ff'):'#e8fbff'})}
+  // a faint band of tiny stars, like the Milky Way
+  for(let i=0;i<n*1.2;i++){const u=Math.random()*2-1,v=(Math.random()+Math.random()+Math.random()-1.5)*.13;const x=u*R,y=v*R;const ang=-.55,rx=x*Math.cos(ang)-y*Math.sin(ang),ry=x*Math.sin(ang)+y*Math.cos(ang);
+   st.push({r:Math.hypot(rx,ry),a:Math.atan2(ry,rx),s:.8,b:.18+Math.random()*.4,tw:Math.random()*7,tv:1+Math.random()*2,c:'#cdf6ff'})}
+  return{W,H,st}}
  function inner(t){if(document.body.dataset.v!=='chat')return;const c=$('inner'),W=innerWidth,H=innerHeight,d=Math.min(2,devicePixelRatio||1);
   if(c.width!==Math.round(W*d)||c.height!==Math.round(H*d)){c.width=Math.round(W*d);c.height=Math.round(H*d)}
+  if(!SK||SK.W!==W||SK.H!==H)SK=sky(W,H);
   const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,W,H);
-  const cx=W/2,cy=H*.45,f=Math.min(W,H)*.55,rot=t/90000*Math.PI*2,tl=.5+Math.sin(t/23000)*.15,ct=Math.cos(tl),st=Math.sin(tl),cr=Math.cos(rot),sr=Math.sin(rot);
-  const g=x.createRadialGradient(cx,cy,0,cx,cy,Math.max(W,H)*.7);g.addColorStop(0,'rgba(127,246,255,.07)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
-  x.fillStyle=hc||'#7ff6ff';
-  const pj=(q,al,s)=>{const[X,Y,Z]=q,x1=X*cr-Z*sr,z1=X*sr+Z*cr,y2=Y*ct-z1*st,z2=Y*st+z1*ct;if(z2>-.12)return;const k=f/-z2,px=cx+x1*k,py=cy-y2*k;if(px<-4||py<-4||px>W+4||py>H+4)return;
-   const e=Math.min(1,1/(-z2)-1);x.globalAlpha=al*(.35+.65*(1-Math.min(1,e*.6)));const z=s*(1+e*.8);x.fillRect(px-z/2,py-z/2,z,z)};
-  for(const q of GP)pj(q,.22,1);for(const q of P)pj(q,.5,1.6);x.globalAlpha=1}
+  const cx=W*.5,cy=H*.38,rot=t/600000*Math.PI*2,ts=t/1000;
+  const g=x.createRadialGradient(W*.75,H*.2,0,W*.75,H*.2,W*.9);g.addColorStop(0,'rgba(60,120,170,.16)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
+  const g2=x.createRadialGradient(W*.15,H*.85,0,W*.15,H*.85,W*.8);g2.addColorStop(0,'rgba(127,246,255,.06)');g2.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g2;x.fillRect(0,0,W,H);
+  for(const p of SK.st){const a=p.a+rot,px=cx+Math.cos(a)*p.r,py=cy+Math.sin(a)*p.r;if(px<-3||py<-3||px>W+3||py>H+3)continue;
+   x.globalAlpha=Math.max(0,p.b*(.65+.35*Math.sin(ts*p.tv+p.tw)));x.fillStyle=p.c;
+   if(p.s>1.5){x.beginPath();x.arc(px,py,p.s*.6,0,7);x.fill();x.globalAlpha*=.25;x.beginPath();x.arc(px,py,p.s*1.8,0,7);x.fill()}else x.fillRect(px-p.s/2,py-p.s/2,p.s,p.s)}
+  // an occasional shooting star
+  if(!rm.matches){if(!shoot&&Math.random()<.004)shoot={x:Math.random()*W*.8+W*.2,y:Math.random()*H*.4,t:t,vx:-(3+Math.random()*3),vy:1.6+Math.random()*1.5};
+   if(shoot){const k=(t-shoot.t)/16;const hx=shoot.x+shoot.vx*k,hy=shoot.y+shoot.vy*k,life=1-k/70;
+    if(life<=0)shoot=null;else{const gr=x.createLinearGradient(hx,hy,hx-shoot.vx*14,hy-shoot.vy*14);gr.addColorStop(0,`rgba(230,255,255,${.9*life})`);gr.addColorStop(1,'rgba(230,255,255,0)');
+     x.globalAlpha=1;x.strokeStyle=gr;x.lineWidth=1.4;x.beginPath();x.moveTo(hx,hy);x.lineTo(hx-shoot.vx*14,hy-shoot.vy*14);x.stroke()}}}
+  x.globalAlpha=1}
  const loop=t=>{draw(t);inner(t);raf=requestAnimationFrame(loop)};
  const go=()=>{cancelAnimationFrame(raf);if(rm.matches||document.hidden)requestAnimationFrame(()=>{draw(0);inner(0)});else raf=requestAnimationFrame(loop)};
  rm.addEventListener?.('change',go);document.addEventListener('visibilitychange',go);go();window.__globeDraw=()=>{if(rm.matches){draw(0);inner(0)}};addEventListener('hashchange',()=>setTimeout(window.__globeDraw,0));
