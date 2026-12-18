@@ -162,6 +162,7 @@ dialog.sheet[open]{animation:up .2s ease-out}
 .dots{display:flex;gap:3px;height:5px}.dots i{width:5px;height:5px;border-radius:50%;background:var(--pc);box-shadow:0 0 4px var(--pc)}.dots i.q{border-radius:1px;width:4px;height:4px;margin-top:.5px;box-shadow:none;opacity:.9}
 .cal .h.sun,.cal button.sun{color:#ff7a8a}.cal .h.sat,.cal button.sat{color:#7fb0ff}
 .cal button.sun.s,.cal button.sat.s{color:var(--hi)}
+.sw{display:flex;flex-wrap:wrap;gap:12px;padding:4px 2px 2px}.sw button{width:32px;height:32px;border-radius:50%;background:var(--pc);border:0;box-shadow:0 0 8px var(--pc);opacity:.55;transition:opacity .2s,transform .2s;cursor:pointer}.sw button[aria-pressed=true]{opacity:1;transform:scale(1.12);outline:2px solid #fff;outline-offset:3px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11.5px;color:var(--mute);margin-top:12px;justify-content:center}
 .legend span{display:flex;align-items:center;gap:5px}.legend i{width:8px;height:8px;border-radius:50%;background:var(--pc);box-shadow:0 0 5px var(--pc)}.legend i.q{border-radius:1px;width:7px;height:7px;box-shadow:none}
 .hol{margin-left:10px;font-size:12px;color:#ff7a8a;border:1px solid rgba(255,122,138,.5);border-radius:6px;padding:1px 7px;vertical-align:2px}
@@ -446,7 +447,7 @@ section[data-v=chat].on{display:flex;flex-direction:column;gap:10px;min-height:c
  <form id="evForm">
   <div class="seg" id="evKind"><button type="button" data-v="plan" aria-pressed="true">予定</button><button type="button" data-v="anniv" aria-pressed="false">記念日・イベント</button></div>
   <input id="evTitle" required placeholder="例：ディナー／付き合って3周年">
-  <div class="field" id="evWhoF"><span class="lbl">だれの予定</span><div class="chips" id="evWho"></div></div>
+  <div class="field" id="evColF"><span class="lbl">色</span><div class="sw" id="evCol"></div><input id="evColName" maxlength="12" placeholder="この色の名前（なくてもOK）" aria-label="この色の名前"></div>
   <div class="row"><div class="field sp"><span class="lbl">日付</span><input type="date" id="evDate" required></div><div class="field sp"><span class="lbl">時刻</span><input type="time" id="evTime"></div></div>
   <div id="annivOpts" style="display:grid;gap:14px">
    <div class="field"><span class="lbl">準備の手順</span><div class="chips" id="evTpl"></div></div>
@@ -484,6 +485,9 @@ const vib=()=>{try{navigator.vibrate?.(10)}catch(e){}};
 const NAMES=['有真','優衣'];
 // person colours: 有真 = cyan, 優衣 = pink, 二人 = violet, 記念日 = gold
 const PCOL=['#7ff6ff','#ff8ad4'],BOTHCOL='#b79cff',ANNCOL='#ffb84d';
+const PAL=['#7ff6ff','#ff8ad4','#b79cff','#ffb84d','#7dffa8','#ff6b6b','#5b9dff','#e8e8e8'];
+const labName=c=>(S.cfg.labels||{})[c]||'';
+const evColOf=e=>e.col||(e.kind==='anniv'?ANNCOL:colOf(who2(e.who||'both')));
 function colOf(w){if(!w||w==='both'||w==='either')return BOTHCOL;const n=S.members[w]?.nick;const k=NAMES.indexOf(n);if(k>=0)return PCOL[k];
  const ids=Object.keys(S.members).sort((a,b)=>(S.members[a].at||0)-(S.members[b].at||0));return PCOL[Math.max(0,ids.indexOf(w))%2]}
 const who2=w=>!w||w==='either'?'both':w;
@@ -515,6 +519,7 @@ async function put(path,id,obj){
  if(!db){toast('claude.aiで開くと保存できます');return}
  try{await db.doc(path+'/'+id).set(obj)}catch(e){toast('保存できませんでした')}
 }
+function saveCfg(patch){const c={...S.cfg,...patch};S.cfg=c;return put('config','main',c)}
 async function del(path,id){if(!db)return;try{await db.doc(path+'/'+id).delete()}catch(e){toast('削除できませんでした')}}
 
 // ---------- money ----------
@@ -613,7 +618,7 @@ function renderHome(){
   const tot=s?.steps.length||0,dn=s?s.steps.filter(x=>x.done).length:0;
   const after=e2?`<span class="tg c">NEXT</span>${esc(e2.title)}<em>${esc(md(e2.next))}</em>`:'';
   $('hCount').innerHTML=orbit(tot?dn/tot:1-Math.min(d,60)/60,e.title+'まで',d===0?'今日':String(d),d===0?esc(md(e.next)):`日　/　${esc(e.next.replace(/-/g,'.'))}`,tot?`${tot}つの準備のうち${dn}つ完了`:'')+
-  `<div class="next">${e.season?after:nx?`<span class="tg f">次</span>${esc(nx.t)}<em>${esc(md(stepDue(e,nx)))}</em>`:s&&s.steps.length?'<span class="tg c">完了</span>準備はすべて完了':s?after:`準備は${esc(nm(e.by))}が進めています`}</div>`;
+  `<div class="next">${e.season?after:nx?`<span class="tg f">次</span>${esc(nx.t)}<em>${esc(md(stepDue(e,nx)))}</em>`:s&&s.steps.length?'<span class="tg c">完了</span>準備はすべて完了':after}</div>`;
  }
  const s=sums(today().slice(0,7)),b=+S.cfg.budget||0;
  $('hShared').textContent=yen(s.out);$('hBudget').textContent=`残り ${b?yen(b-s.out):'—'}`;
@@ -673,7 +678,7 @@ const holName=d=>holidays(+d.slice(0,4))[d]||'';
 let cm=today().slice(0,7),sel=today();
 function dayItems(day){
  const out=[];
- for(const[id,e]of Object.entries(S.cal))if(occurs(e,day)){const an=e.kind==='anniv',w=who2(e.who||'both');out.push({c:an?'a':'',i:an?'heart':'cal',t:e.title,s:`${e.time||'終日'}${an?'・記念日':'・'+nm(w)}`,id,type:'ev',col:an?ANNCOL:colOf(w),tm:e.time||''})}
+ for(const[id,e]of Object.entries(S.cal))if(occurs(e,day)){const an=e.kind==='anniv',w=who2(e.who||'both');const col=evColOf(e),ln=labName(col);out.push({c:an?'a':'',i:an?'heart':'cal',t:e.title,s:`${e.time||'終日'}${ln?'・'+ln:''}`,id,type:'ev',col,tm:e.time||''})}
  for(const e of annivs()){const s=stepsOf(e.id);if(s)for(const x of s.steps)if(!x.done&&x.before>0&&stepDue(e,x)===day)out.push({c:'k',i:'bell',t:x.t,s:`${e.title}の準備${e.priv==='private'?'・自分だけ':''}`,type:'step',col:ANNCOL,sq:1})}
  for(const t of openTasks('todo'))if(t.due===day)out.push({c:'k',i:'list',t:t.title,s:`タスク・担当：${nm(t.who)}`,type:'task',col:colOf(t.who),sq:1});
  out.sort((a,b)=>(a.type==='ev'?0:1)-(b.type==='ev'?0:1)||(a.tm||'').localeCompare(b.tm||''));
@@ -688,14 +693,14 @@ function renderCal(){
   const hn=holName(s),wd=d.getDay(),dc=hn||wd===0?'sun':wd===6?'sat':'';
   h+=`<button data-day="${s}" class="${dc} ${d.getMonth()!==m-1?'o':''} ${s===today()?'t':''} ${s===sel?'s':''}" aria-label="${d.getMonth()+1}月${d.getDate()}日${hn?' '+hn:''} ${it.length}件"><span>${d.getDate()}</span><span class="dots">${it.slice(0,4).map(x=>`<i class="${x.sq?'q':''}" style="--pc:${x.col||'var(--mute)'}"></i>`).join('')}</span></button>`}
  $('calGrid').innerHTML=h;
- const p=partner();$('calLegend').innerHTML=[[colOf(me),nm(me)],...(p?[[colOf(p),nm(p)]]:[]),[BOTHCOL,'二人'],[ANNCOL,'記念日']].map(([c,t])=>`<span><i style="--pc:${c}"></i>${esc(t)}</span>`).join('')+'<span><i class="q" style="--pc:var(--mute)"></i>タスク・準備</span>';
+ const L=S.cfg.labels||{};$('calLegend').innerHTML=PAL.filter(c=>L[c]).map(c=>`<span><i style="--pc:${c}"></i>${esc(L[c])}</span>`).join('');$('calLegend').hidden=!$('calLegend').innerHTML;
  const d=parse(sel),hn=holName(sel);$('dayT').innerHTML=`${d.getMonth()+1}月${d.getDate()}日（${WD[d.getDay()]}）${hn?`<span class="hol">${esc(hn)}</span>`:''}`;
  const it=dayItems(sel);
  $('dayList').innerHTML=it.length?it.map(x=>`<div class="it pc" style="--pc:${x.col||'var(--line)'}${x.type==='ev'?';cursor:pointer':''}" ${x.type==='ev'?`data-edit="${esc(x.id)}"`:''}>${ico(x.i,x.c==='a'?'r':'')}<div class="main"><span class="ttl">${esc(x.t)}</span><span class="sub">${esc(x.s)}</span></div></div>`).join(''):'<div class="empty">予定はありません</div>';
  const l=annivs(),open=new Set([...document.querySelectorAll('details.ev[open]')].map(e=>e.dataset.id));
  $('evList').innerHTML=l.length?l.map(e=>{const dd=daysTo(e.next);const s=stepsOf(e.id);const st=s?s.steps:[];const nxI=st.findIndex(x=>!x.done);
-  return`<details class="ev" data-id="${esc(e.id)}" ${open.has(e.id)?'open':''}><summary><div class="cd ${dd<=7?'near':''}">${dd===0?'<b>0</b>今日':`<b>${dd}</b>日後`}</div><div class="sp"><div class="ttl" style="font-weight:500;font-size:16px">${esc(e.title)}</div><div class="sub">${esc(md(e.next))}${e.yearly?'・毎年':''}${e.priv==='private'?'・サプライズ':''}</div>${st.length?`<div class="prog">${st.map(x=>`<span class="${x.done?'f':''}"></span>`).join('')}</div>`:''}</div></summary>
-   ${!s?`<div class="lock" style="margin-top:10px"><svg><use href="#i-lock"/></svg>準備の中身は${esc(nm(e.by))}だけが見られます</div>`:`
+  return`<details class="ev" data-id="${esc(e.id)}" ${open.has(e.id)?'open':''}><summary><div class="cd ${dd<=7?'near':''}">${dd===0?'<b>0</b>今日':`<b>${dd}</b>日後`}</div><div class="sp"><div class="ttl" style="font-weight:500;font-size:16px">${esc(e.title)}</div><div class="sub">${esc(md(e.next))}${e.yearly?'・毎年':''}${e.priv==='private'&&e.by===me?'・サプライズ':''}</div>${st.length?`<div class="prog">${st.map(x=>`<span class="${x.done?'f':''}"></span>`).join('')}</div>`:''}</div></summary>
+   ${!s?``:`
    ${e.priv==='private'?'<div class="lock" style="margin-top:10px"><svg><use href="#i-lock"/></svg>準備の手順はあなただけに見えています</div>':''}
    <div class="steps">${st.map((x,i)=>{const sd=stepDue(e,x);return`<div class="it ${x.done?'done':''} ${!x.done&&daysTo(sd)<0?'late':''}"><button class="chk ${x.done?'on':''}" data-step="${i}" aria-label="完了"><svg><use href="#i-check"/></svg></button><div class="main"><span class="ttl">${esc(x.t)}</span><span class="sub">${esc(md(sd))}まで${i===nxI?'・次はこれ':''}</span></div><button class="ib" data-sdel="${i}" aria-label="手順を削除"><svg style="width:18px;height:18px;color:var(--mute)"><use href="#i-x"/></svg></button></div>`}).join('')}</div>
    <form class="row" data-sadd style="margin-top:8px"><input name="t" placeholder="準備の手順を追加"><input name="b" type="number" min="0" inputmode="numeric" placeholder="何日前" style="width:6.5em;flex:none"><button class="btn sm">追加</button></form>
@@ -779,15 +784,16 @@ $('calGrid').addEventListener('click',e=>{const b=e.target.closest('[data-day]')
 $('addOnDay').onclick=()=>openEv(null,sel);
 document.querySelector('[data-v=cal]').addEventListener('click',e=>{const ed=e.target.closest('[data-edit]');if(ed){e.preventDefault();openEv(ed.dataset.edit)}});
 let evKind='plan',editing=null,evTpl='anniv',evPriv='shared';
-let evWho='both';
-const setKind=k=>{evKind=k;setSeg($('evKind'),k);$('annivOpts').hidden=k!=='anniv';$('evWhoF').hidden=k==='anniv'};
+let evCol=PAL[0],evColTouched=false,lastCol=PAL[0];
+function paintCol(){$('evCol').innerHTML=PAL.map(c=>`<button type="button" style="--pc:${c}" data-c="${c}" aria-pressed="${c===evCol}" aria-label="色 ${esc(labName(c)||c)}"></button>`).join('');$('evColName').value=labName(evCol)}
+$('evCol').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;evCol=b.dataset.c;evColTouched=true;paintCol()});
+const setKind=k=>{evKind=k;setSeg($('evKind'),k);$('annivOpts').hidden=k!=='anniv';if(!editing&&!evColTouched){evCol=k==='anniv'?ANNCOL:lastCol;paintCol()}};
 seg($('evKind'),setKind);
 function openEv(id,day){editing=id;const e=id?S.cal[id]:null;
  $('evDlgT').textContent=e?'編集':'予定・記念日を追加';
- setKind(e?.kind||'plan');$('evTitle').value=e?.title||'';$('evDate').value=e?.date||day||today();$('evTime').value=e?.time||'';
+ evColTouched=false;setKind(e?.kind||'plan');if(e){evCol=evColOf(e);paintCol()}$('evTitle').value=e?.title||'';$('evDate').value=e?.date||day||today();$('evTime').value=e?.time||'';
  $('evYearly').checked=e?!!e.yearly:true;$('evRemind').value=(e?.remind||[30,14,7,1]).join(',');$('evNote').value=e?.note||'';
- evTpl='anniv';evPriv='shared';evWho=who2(e?.who||'both');const pp=partner();
- chips($('evWho'),[[me,nm(me)],...(pp?[[pp,nm(pp)]]:[]),['both','二人']],evWho,v=>evWho=v);
+ evTpl='anniv';evPriv='shared';
  chips($('evTpl'),Object.entries(TPL).map(([k,v])=>[k,v.n]),evTpl,v=>evTpl=v);
  chips($('evPriv'),[['shared','二人で準備'],['private','サプライズ（自分だけ）']],evPriv,v=>evPriv=v);
  $('evTpl').parentElement.hidden=!!e;$('evPriv').parentElement.hidden=!!e;$('evDel').hidden=!e;$('evDel').textContent='この予定を削除';delete $('evDel').dataset.sure;
@@ -795,7 +801,8 @@ function openEv(id,day){editing=id;const e=id?S.cal[id]:null;
 $('evDel').onclick=()=>{const b=$('evDel');if(!editing)return;if(b.dataset.sure){del('cal',editing);const p=prepDoc(editing);if(p)del(priv(),p[0]);$('shEv').close();toast('削除しました')}else{b.dataset.sure=1;b.textContent='もう一度押すと削除します'}};
 $('evForm').addEventListener('submit',e=>{e.preventDefault();const title=$('evTitle').value.trim(),date=$('evDate').value;if(!title||!date)return;
  const old=editing?S.cal[editing]:null,id=editing||uid();
- const o={kind:evKind,title,date,time:$('evTime').value,note:$('evNote').value.trim(),by:old?.by||me,at:old?.at||Date.now()};if(evKind!=='anniv')o.who=evWho;
+ const o={kind:evKind,title,date,time:$('evTime').value,note:$('evNote').value.trim(),by:old?.by||me,at:old?.at||Date.now(),col:evCol};if(old?.who)o.who=old.who;if(evKind!=='anniv')lastCol=evCol;
+ const nn=$('evColName').value.trim();if(nn!==labName(evCol)){const L={...(S.cfg.labels||{})};if(nn)L[evCol]=nn;else delete L[evCol];saveCfg({labels:L})}
  if(evKind==='anniv'){o.yearly=$('evYearly').checked;o.remind=$('evRemind').value.split(/[,、\s]+/).map(Number).filter(n=>n>=0&&Number.isFinite(n));
   o.priv=old?.priv||evPriv;const steps=TPL[evTpl].s.map(([t,b])=>({t,before:b,done:false}));
   if(o.priv==='shared')o.steps=old?.steps||steps;else if(!old)put(priv(),uid(),{k:'prep',ev:id,steps});}
@@ -848,7 +855,7 @@ function describe(p){switch(p.type){
  case'expense':case'income':{const f=p.for==='me'?'自分の分（自分だけ）':p.for==='partner'?nm(partner())+'の分':'二人の分';return`${p.type==='income'?'収入':'支出'}　${yen(p.amount)}　${p.cat||''}\n${p.date?md(p.date):''}・${nm(who(p.payer||'me'))}が支払い・${f}${p.memo?'・'+p.memo:''}`}
  case'shop':return`買い物リスト\n${(p.items||[]).join('、')}`;
  case'task':return`タスク「${p.title}」\n担当：${!p.assignee||p.assignee==='both'||p.assignee==='either'?'二人':nm(who(p.assignee))}${p.due?'・'+md(p.due)+'まで':''}${p.repeat&&p.repeat!=='none'?'・'+(p.repeat==='weekly'?'毎週':'毎月'):''}`;
- case'event':return`カレンダー「${p.title}」\n${p.date?md(p.date):''}${p.time?' '+p.time:''}${p.anniv?'・記念日'+(p.yearly?'（毎年）':''):'・'+(p.who==='me'?nm(me):p.who==='partner'&&partner()?nm(partner()):'二人')}`;
+ case'event':return`カレンダー「${p.title}」\n${p.date?md(p.date):''}${p.time?' '+p.time:''}${p.anniv?'・記念日'+(p.yearly?'（毎年）':''):''}${p.label?'・'+p.label:''}`;
  case'budget':return`設定：二人の分の月の予算\n${+p.amount?yen(+p.amount):'予算なし'}`;
  case'category':return p.remove?`設定：カテゴリ「${p.name}」を削除`:`設定：カテゴリ「${p.name}」\n月の予算 ${+p.budget?yen(+p.budget):'なし'}`;
  case'nick':return`設定：${nm(me)}の呼び名\n${p.name}`;
@@ -859,14 +866,14 @@ function apply(p){const pt=partner();
  if(p.type==='shop')return addShop(p.items||[])>0;
  if(p.type==='task'){if(!p.title)return false;const w=p.assignee==='me'?me:p.assignee==='partner'?(pt||me):'both';addTask({title:p.title,who:w,due:/^\d{4}-\d\d-\d\d$/.test(p.due||'')?p.due:'',rep:['weekly','monthly'].includes(p.repeat)?p.repeat:'none'});return true}
  if(p.type==='event'){if(!p.title||!/^\d{4}-\d\d-\d\d$/.test(p.date||''))return false;
-  const o={kind:p.anniv?'anniv':'plan',title:p.title,date:p.date,time:/^\d\d:\d\d$/.test(p.time||'')?p.time:'',note:'',by:me,at:Date.now()};if(!p.anniv)o.who=p.who==='me'?me:p.who==='partner'&&partner()?partner():'both';
+  const o={kind:p.anniv?'anniv':'plan',title:p.title,date:p.date,time:/^\d\d:\d\d$/.test(p.time||'')?p.time:'',note:'',by:me,at:Date.now()};const lc=PAL.find(c=>p.label&&labName(c)===p.label);o.col=lc||(p.anniv?ANNCOL:lastCol);
   if(p.anniv)Object.assign(o,{yearly:!!p.yearly,remind:[30,14,7,1],priv:'shared',steps:[]});put('cal',uid(),o);return true}
  if(p.type==='budget'||p.type==='category'){const cfg={budget:+S.cfg.budget||0,cats:S.cfg.cats.map(c=>[...c])};
   if(p.type==='budget'){const a=Math.round(+p.amount);if(!(a>=0))return false;cfg.budget=a}
   else{const n=String(p.name||'').trim();if(!n)return false;const i=cfg.cats.findIndex(c=>c[0]===n);
    if(p.remove){if(i<0||cfg.cats.length<2)return false;cfg.cats.splice(i,1)}
    else{const a=Math.max(0,Math.round(+p.budget||0));if(i<0)cfg.cats.push([n,a]);else cfg.cats[i][1]=a}}
-  S.cfg=cfg;put('config','main',cfg);render();return true}
+  saveCfg(cfg);render();return true}
  if(p.type==='nick'){const n=String(p.name||'').trim().slice(0,20);if(!n)return false;put('members',me,{nick:n,at:Date.now()});return true}
  return false}
 function prompt(text){const d=new Date();
@@ -885,7 +892,7 @@ actions の要素は次のいずれか:
 - {"type":"income","date":"YYYY-MM-DD","amount":整数,"cat":"その他","payer":"me|partner","for":"both|me","memo":""}
 - {"type":"shop","items":["品名", ...]}  … 買うもの（「〜買う」「〜が切れた」）
 - {"type":"task","title":"タスク名","assignee":"me|partner|both","due":"YYYY-MM-DD または空","repeat":"none|weekly|monthly"}  … 担当の名前が書かれていればその人（ユーザー本人なら me、パートナーなら partner）、「二人で」は both、書かれていなければ me。曜日ごとのくり返しは、次のその曜日を due にして repeat=weekly
-- {"type":"event","title":"予定名","date":"YYYY-MM-DD","time":"HH:MM または空","anniv":true/false,"yearly":true/false,"who":"me|partner|both"}  … だれの予定か。二人で行く予定や指定がなければ both
+- {"type":"event","title":"予定名","date":"YYYY-MM-DD","time":"HH:MM または空","anniv":true/false,"yearly":true/false,"label":"色の名前"}  … label は決まっている色の名前（${PAL.map(labName).filter(Boolean).join('、')||'まだなし'}）から合うものを選ぶ。合わなければ空
 - {"type":"budget","amount":整数}  … 二人の分の月の予算を変える（「予算を15万に」）。0 で予算なし
 - {"type":"category","name":"カテゴリ名","budget":整数,"remove":false}  … カテゴリの追加・カテゴリごとの予算の変更。消すときは remove=true
 - {"type":"nick","name":"呼び名"}  … ユーザー本人の呼び名を変える
@@ -912,7 +919,7 @@ addMsg('a','家計簿、買い物、タスク、予定を、話しかけるよ�
 function fillSet(){const cur=S.members[me]?.nick||'';$('sNick').value=NAMES.includes(cur)?'':cur;chips($('sNickC'),NAMES.map(n=>[n,n]),cur,v=>$('sNick').value=v);$('sBudget').value=S.cfg.budget||'';$('sCats').value=S.cfg.cats.map(c=>c.join(',')).join('\n')}
 $('setForm').addEventListener('submit',e=>{e.preventDefault();
  const cats=$('sCats').value.split('\n').map(l=>l.split(/[,，、]/)).filter(p=>p[0].trim()).map(p=>[p[0].trim(),+(p[1]||0)||0]);
- put('config','main',{budget:+$('sBudget').value||0,cats:cats.length?cats:DEF_CATS});
+ saveCfg({budget:+$('sBudget').value||0,cats:cats.length?cats:DEF_CATS});
  const n=$('sNick').value.trim();if(n)put('members',me,{nick:n,at:Date.now()});toast('保存しました')});
 function renderJoin(){const taken=Object.entries(S.members).filter(([i])=>i!==me).map(([,m])=>m.nick);
  $('joinPick').innerHTML=NAMES.map(n=>`<button class="btn sp" data-nick="${esc(n)}" ${taken.includes(n)?'disabled':''}>${esc(n)}</button>`).join('')}
