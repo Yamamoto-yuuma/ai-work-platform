@@ -377,6 +377,12 @@ section[data-v=chat].on{display:flex;flex-direction:column;gap:10px;min-height:c
   <div class="field"><span class="lbl">カテゴリと予算（1行に「名前,金額」）</span><textarea id="sCats" rows="7"></textarea></div>
   <button class="btn w">保存</button>
  </form>
+ <div class="card" id="gcCard">
+  <div class="row"><h3 class="sp" style="margin:0">Googleカレンダーに反映</h3><button type="button" class="btn sm" id="gcBtn">つなぐ</button></div>
+  <p class="sub" style="margin:8px 0 0">予定・記念日と、自分の担当のタスク（期限あり）を、あなたのGoogleカレンダーにも入れます。アプリで変えたり消したりすると、Googleカレンダーにも反映されます。設定は一人ずつです。</p>
+  <p class="sub" id="gcStat" style="margin:8px 0 0"></p>
+  <button type="button" class="btn sm ghost" id="gcRetry" hidden style="margin-top:8px">もう一度送る</button>
+ </div>
  <div class="card">
   <h3>二人で使うには</h3>
   <ol style="padding-inline-start:1.2em;margin:0;display:grid;gap:4px">
@@ -579,6 +585,64 @@ async function del(path,id){if(!db)return;const src=path===priv()?P:S[path];cons
  if(old){undoBuf.push([path,id,JSON.parse(JSON.stringify(old))]);if(undoBuf.length===1)queueMicrotask(()=>{const b=undoBuf;undoBuf=[];toastUndo('削除しました',()=>{for(const[pa,i,o]of b)put(pa,i,o);toast('元に戻しました')})})}
  try{await db.doc(path+'/'+id).delete()}catch(e){toast('削除できませんでした')}}
 
+// ---------- Google Calendar (each person's own, through their claude.ai connector) ----------
+const GS='Google Calendar';let gcNs=null,gcBusy=false,gcTimer=0,gcErr=null,gcLast=0;
+const gcDoc=()=>P.gcal||{};const gcOn=()=>!!gcDoc().on;
+const lt=d=>`${ymd(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}:00`;
+function gcTime(date,time){if(time){const st=new Date(date+'T'+time+':00'),en=new Date(st.getTime()+3600e3);return{startTime:lt(st),endTime:lt(en)}}
+ return{allDay:true,startTime:date+'T00:00:00',endTime:addDays(date,1)+'T00:00:00'}}
+function gcWant(){const out={};
+ for(const[id,e]of Object.entries(S.cal)){if(!canEditEv(e))continue;const rp=repOf(e),an=e.kind==='anniv';
+  const ev={summary:e.title+(an?'（記念日）':''),description:(e.note?e.note+'\n\n':'')+'ふたりのアプリから',...gcTime(e.date,e.time)};
+  if(rp!=='none')ev.recurrenceData=['RRULE:FREQ='+rp.toUpperCase()];
+  if(an){const rem=(e.remind||[]).filter(n=>n>=0&&n<=28).slice(0,5).map(n=>({method:'popup',minutes:n*1440}));if(rem.length)ev.overrideReminders=rem}
+  out['c:'+id]=ev}
+ for(const t of openTasks('todo'))if(t.due&&(t.who===me||who2(t.who)==='both'))out['t:'+t.id]={summary:'【タスク】'+t.title,description:'担当：'+nm(t.who)+'\n\nふたりのアプリから',...gcTime(t.due,'')};
+ return out}
+function gcId(r){const seen=new Set();let found=null;
+ const walk=o=>{if(!o||typeof o!=='object'||seen.has(o)||found)return;seen.add(o);
+  for(const k of['eventId','id'])if(typeof o[k]==='string'&&/^[A-Za-z0-9_]{5,}$/.test(o[k])){found=o[k];return}
+  if(typeof o.htmlLink==='string'){const m=o.htmlLink.match(/[?&]eid=([^&]+)/);if(m)try{found=atob(decodeURIComponent(m[1]).replace(/-/g,'+').replace(/_/g,'/')).split(' ')[0];return}catch(_){}}
+  for(const v of Object.values(o))walk(v)};
+ walk(r?.payload);if(!found)for(const c of r?.content||[])if(c.type==='text')try{walk(JSON.parse(c.text))}catch(_){const m=String(c.text).match(/"?(?:eventId|id)"?\s*[:=]\s*"?([A-Za-z0-9_]{5,})/);if(m){found=m[1];break}}
+ return found}
+const AMBIG=['server_unavailable','upstream_error','cancelled','response_too_large'],STOP=['needs_reauth','server_not_connected','selection_required','not_in_manifest','blocked_by_policy','approval_required','consent_required','not_granted','capability_disabled','capability_removed','held_export','user_changed'];
+async function gcSave(map,on=true){const d={k:'gcal',on,map,at:Date.now()};P.gcal=d;await put(priv(),'gcal',d)}
+async function gcSync(manual){if(!gcNs||!db||gcBusy||!gcOn()||!['cal','tasks','priv'].every(k=>loaded.has(k)))return;gcBusy=true;gcErr=null;gcUI();
+ const want=gcWant(),map=JSON.parse(JSON.stringify(gcDoc().map||{}));let dirty=false;
+ const call=(t,i)=>gcNs.callTool(GS,t,{...i,notificationLevel:'NONE'});
+ try{
+  for(const[k,ev]of Object.entries(want)){const cur=map[k],h=JSON.stringify(ev);
+   if(cur&&cur.h===h&&!cur.unsure)continue;if(cur?.unsure&&!manual)continue;if(cur&&!cur.gid&&!cur.unsure)continue; // sent before but no id came back: cannot update it
+   try{if(cur?.gid){try{await call('update_event',{eventId:cur.gid,...ev});map[k]={gid:cur.gid,h}}
+     catch(e){if(e?.code!=='tool_error')throw e;const r=await call('create_event',ev);map[k]={gid:gcId(r),h}}}
+    else{const r=await call('create_event',ev);map[k]={gid:gcId(r),h}}dirty=true}
+   catch(e){gcErr=e;if(AMBIG.includes(e?.code)&&!cur?.gid){map[k]={gid:null,h,unsure:1};dirty=true}if(STOP.includes(e?.code))break}}
+  if(!STOP.includes(gcErr?.code))for(const k of Object.keys(map))if(!want[k]){const cur=map[k];
+   try{if(cur.gid)await call('delete_event',{eventId:cur.gid});delete map[k];dirty=true}
+   catch(e){if(e?.code==='tool_error'){delete map[k];dirty=true}else{gcErr=e;if(STOP.includes(e?.code))break}}}
+ }finally{if(dirty)await gcSave(map);gcBusy=false;gcLast=Date.now();gcUI()}}
+function gcSoon(){gcUI();if(!gcOn()||!gcNs)return;clearTimeout(gcTimer);gcTimer=setTimeout(()=>gcSync(false),2500)}
+const GCMSG={server_not_connected:'Googleカレンダーがつながっていません。claude.aiの「設定 → コネクタ」でGoogleカレンダーをつないでから、「もう一度送る」を押してください。',
+ needs_reauth:'Googleカレンダーへのログインが切れています。claude.aiの「設定 → コネクタ」でつなぎ直してください。',
+ selection_required:'Googleカレンダーのつなぎ先が複数あります。表示された画面でどれを使うか選んでください。',
+ not_in_manifest:'このアプリがGoogleカレンダーを使うことが許可されていません。「もう一度送る」を押すと確認が出ます。',
+ approval_required:'このアプリがGoogleカレンダーを使うことが許可されていません。「もう一度送る」を押すと確認が出ます。',
+ consent_required:'このアプリがGoogleカレンダーを使うことが許可されていません。「もう一度送る」を押すと確認が出ます。',
+ blocked_by_policy:'Googleカレンダーへの書き込みは、この環境では使えません。',
+ held_export:'この画面からはGoogleカレンダーを使えません。'};
+function gcUI(){const on=gcOn(),map=gcDoc().map||{},n=Object.values(map).filter(x=>x.gid||!x.unsure).length,uns=Object.values(map).filter(x=>x.unsure).length;
+ $('gcBtn').textContent=on?'止める':'つなぐ';$('gcBtn').disabled=!gcNs&&!on;
+ let t='';if(!gcNs)t=db?'この画面ではGoogleカレンダーにつなげません。claude.aiで開いてください。':'claude.aiで開くと使えます。';
+ else if(!on)t='';else if(gcBusy)t='反映しています…';
+ else if(gcErr)t=GCMSG[gcErr.code]||(gcErr.code==='tool_error'?'Googleカレンダーが一部の予定を受け付けませんでした：'+String(gcErr.message||'').slice(0,80):'Googleカレンダーにつながりませんでした。少し待ってから「もう一度送る」を押してください。');
+ else t=`反映中：${n}件${gcLast?`・${pad(new Date(gcLast).getHours())}:${pad(new Date(gcLast).getMinutes())} に確認`:''}`;
+ if(on&&uns)t+=`${t?'　':''}${uns}件は届いたか確かめられませんでした。Googleカレンダーを見て、なければ「もう一度送る」を押してください。`;
+ $('gcStat').textContent=t;$('gcRetry').hidden=!(on&&(gcErr||uns))}
+$('gcBtn').onclick=async()=>{if(gcOn()){await gcSave(gcDoc().map||{},false);gcErr=null;gcUI();toast('Googleカレンダーへの反映を止めました');return}
+ if(!gcNs)return;await gcSave(gcDoc().map||{},true);gcUI();gcSync(true)};
+$('gcRetry').onclick=()=>gcSync(true);
+
 // ---------- money ----------
 let mon=today().slice(0,7);
 function allTx(){
@@ -645,7 +709,7 @@ function done(id){const t=S.tasks[id];if(!t)return;vib();put('tasks',id,{...t,st
  if(t.k==='todo'&&t.rep!=='none'){const base=t.due||today();put('tasks',uid(),{...t,status:'open',due:t.rep==='weekly'?addDays(base,7):addMonth(base,1),at:Date.now(),doneBy:null,doneAt:null})}}
 
 // ---------- render ----------
-function render(){renderHome();renderMoney();renderTasks();renderCal();
+function render(){renderHome();renderMoney();renderTasks();renderCal();gcSoon();
  $('members').textContent='メンバー：'+(Object.keys(S.members).map(nm).join('、')||'まだいません');}
 
 const TAGS={list:['タスク','c'],hand:['依頼','a'],bell:['準備','c'],heart:['記念日','c'],check:['完了','c'],yen:['予算','o']};
@@ -1321,6 +1385,7 @@ addEventListener('hashchange',route);route();render();
 (async()=>{
  const timer=setTimeout(()=>{if(!db)$('offline').hidden=false},10000);
  let u=null;
+ window.claude?.use?.('mcp')?.then?.(n=>{gcNs=n;gcUI();gcSoon()},()=>{gcNs=null;gcUI()});
  try{[db,u,ai,dl]=await Promise.all(['db','user','sample','downloads'].map(n=>window.claude?.use?.(n)?.catch?.(()=>null)??null))}catch(e){}
  clearTimeout(timer);
  if(db&&u){try{me=await u.id()}catch(e){}}
