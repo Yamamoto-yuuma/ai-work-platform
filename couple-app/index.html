@@ -184,11 +184,11 @@ section[data-v=chat].on{display:flex;flex-direction:column;gap:10px;min-height:c
 
 <main>
 <div class="banner" id="offline" hidden>claude.ai で開くと、二人でデータを共有して使えます。いまは保存できません。</div>
-<form class="banner" id="join" hidden>
- <b>あなたの呼び名を入れて、はじめましょう</b>
- <input id="joinNick" placeholder="呼び名" required style="background:#fff;color:#1f1b22">
- <button class="btn w">はじめる</button>
-</form>
+<div class="banner" id="join" hidden>
+ <b>あなたはどちらですか？</b>
+ <div class="row" id="joinPick"></div>
+ <span class="sub">あとから設定で変えられます</span>
+</div>
 
 <!-- HOME -->
 <section data-v="home">
@@ -259,7 +259,7 @@ section[data-v=chat].on{display:flex;flex-direction:column;gap:10px;min-height:c
 <!-- SETUP -->
 <section data-v="setup">
  <form class="card" id="setForm" style="display:grid;gap:14px">
-  <div class="field"><span class="lbl">あなたの呼び名</span><input id="sNick"></div>
+  <div class="field"><span class="lbl">あなたの呼び名</span><div class="chips" id="sNickC"></div><input id="sNick" placeholder="ほかの呼び名にする場合"></div>
   <div class="field"><span class="lbl">二人の分の月の予算</span><input type="number" id="sBudget" inputmode="numeric" min="0" step="1000" placeholder="150000"></div>
   <div class="field"><span class="lbl">カテゴリと予算（1行に「名前,金額」）</span><textarea id="sCats" rows="7"></textarea></div>
   <button class="btn w">保存</button>
@@ -384,6 +384,7 @@ const ico=(n,c='')=>`<span class="ic ${c==='r'?'r':''}"><svg><use href="#i-${n}"
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2200)};
 const vib=()=>{try{navigator.vibrate?.(10)}catch(e){}};
 
+const NAMES=['有真','優衣'];
 const DEF_CATS=[['食費',50000],['日用品',10000],['住居・光熱',90000],['通信',10000],['交通',10000],['デート・交際',20000],['記念日・イベント',0],['医療・保険',10000],['その他',10000]];
 const TPL={
  anniv:{n:'記念日',s:[['予算を決める',30],['日程・時間を確認',28],['何をするか決める',21],['お店・宿を予約',14],['プレゼントを決めて用意',7],['当日の流れを確認',2],['当日',0]]},
@@ -748,12 +749,14 @@ $('chatIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctr
 addMsg('a','家計簿、買い物、お願い、予定を、話しかけるように書いてください。登録する前に確認します。');
 
 // ---------- setup ----------
-function fillSet(){$('sNick').value=S.members[me]?.nick||'';$('sBudget').value=S.cfg.budget||'';$('sCats').value=S.cfg.cats.map(c=>c.join(',')).join('\n')}
+function fillSet(){const cur=S.members[me]?.nick||'';$('sNick').value=NAMES.includes(cur)?'':cur;chips($('sNickC'),NAMES.map(n=>[n,n]),cur,v=>$('sNick').value=v);$('sBudget').value=S.cfg.budget||'';$('sCats').value=S.cfg.cats.map(c=>c.join(',')).join('\n')}
 $('setForm').addEventListener('submit',e=>{e.preventDefault();
  const cats=$('sCats').value.split('\n').map(l=>l.split(/[,，、]/)).filter(p=>p[0].trim()).map(p=>[p[0].trim(),+(p[1]||0)||0]);
  put('config','main',{budget:+$('sBudget').value||0,cats:cats.length?cats:DEF_CATS});
  const n=$('sNick').value.trim();if(n)put('members',me,{nick:n,at:Date.now()});toast('保存しました')});
-$('join').addEventListener('submit',e=>{e.preventDefault();const n=$('joinNick').value.trim();if(n)put('members',me,{nick:n,at:Date.now()})});
+function renderJoin(){const taken=Object.entries(S.members).filter(([i])=>i!==me).map(([,m])=>m.nick);
+ $('joinPick').innerHTML=NAMES.map(n=>`<button class="btn sp" data-nick="${esc(n)}" ${taken.includes(n)?'disabled':''}>${esc(n)}</button>`).join('')}
+$('joinPick').addEventListener('click',e=>{const b=e.target.closest('[data-nick]');if(b&&!b.disabled)put('members',me,{nick:b.dataset.nick,at:Date.now()})});
 
 // ---------- routing ----------
 const VIEWS={home:'ホーム',chat:'チャット',money:'家計簿',tasks:'やること',cal:'カレンダー',setup:'設定'};
@@ -775,7 +778,7 @@ addEventListener('hashchange',route);route();render();
  $('sync').classList.add('on');$('sync').title='二人で共有中';
  const err=()=>{$('sync').classList.remove('on');$('sync').title='同期エラー。再読み込みしてください';toast('同期エラー。再読み込みしてください')};
  const coll=(path,key)=>db.collection(path).onSnapshot(q=>{const o={};for(const x of q.docs)o[x.id]=x.data();if(key)S[key]=o;else P=o;
-  if(key==='members'){if(!q.metadata?.fromCache)$('join').hidden=!!o[me];route()}render()},err);
+  if(key==='members'){if(!q.metadata?.fromCache){$('join').hidden=!!o[me];renderJoin()}route()}render()},err);
  db.doc('config/main').onSnapshot(s=>{if(s.exists)S.cfg={...S.cfg,...s.data()};render()},err);
  coll('members','members');coll('tx','tx');coll('tasks','tasks');coll('cal','cal');coll(priv(),null);
 })();
