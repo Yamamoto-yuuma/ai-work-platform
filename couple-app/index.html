@@ -247,6 +247,7 @@ section[data-v=chat].on{display:flex;flex-direction:column;gap:10px;min-height:c
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+ <symbol id="i-piggy" viewBox="0 0 24 24"><path d="M5 11a7 6 0 0 1 12.5-3.5L20 7v4l1 1v3h-2l-1.5 2.5V20h-3v-2h-4v2h-3v-3A6 6 0 0 1 5 11z"/><path d="M3 10.5c0 1.5 1 2.5 2 2.5M10 7.5h3"/></symbol>
  <symbol id="i-yen" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M9 9l3 3.5L15 9M12 12.5V16M9.5 13h5"/></symbol>
  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></symbol>
@@ -306,23 +307,39 @@ section[data-v=chat].on{display:flex;flex-direction:column;gap:10px;min-height:c
 
 <!-- MONEY -->
 <section data-v="money">
+ <div class="seg" id="mSeg"><button type="button" data-v="both" aria-pressed="true">二人</button><button type="button" data-v="me" aria-pressed="false">自分</button></div>
  <div class="mon"><button class="ib" id="mPrev" aria-label="前の月"><svg><use href="#i-left"/></svg></button><b id="mMonth"></b><button class="ib" id="mNext" aria-label="次の月"><svg><use href="#i-right"/></svg></button></div>
- <div class="card">
-  <span class="lbl">二人の分の支出</span>
-  <div class="big" id="mOut">¥0</div>
-  <div class="bar2" style="margin:10px 0 6px"><i id="mBar" style="width:0"></i></div>
-  <div class="row sub"><span id="mBudget"></span><span class="sp"></span><span id="mIn"></span></div>
+ <div id="mBothPane" style="display:grid;gap:12px">
+  <div class="card">
+   <span class="lbl">二人の分の支出</span>
+   <div class="big" id="mOut">¥0</div>
+   <div class="bar2" style="margin:10px 0 6px"><i id="mBar" style="width:0"></i></div>
+   <div class="row sub"><span id="mBudget"></span><span class="sp"></span><span id="mIn"></span></div>
+  </div>
+  <div class="card row" id="mSettleCard">
+   <div class="ic a"><svg><use href="#i-hand"/></svg></div>
+   <div class="sp"><div class="lbl">立替の精算</div><div class="dm" style="font-size:24px" id="mSettle">精算なし</div></div>
+   <button class="btn sm ghost" id="settleBtn" hidden>精算した</button>
+  </div>
+  <div class="card"><div class="row"><h3 class="sp" style="margin:0">二人の貯金</h3><button class="btn sm" data-open="save">＋ 入金・出金</button></div>
+   <div class="big" id="mSaveB" style="margin-top:8px">¥0</div><div class="sub" id="mSaveBSub"></div><div class="list" id="mSaveBList"></div></div>
+  <div class="card"><div class="row"><h3 class="sp" style="margin:0">毎月の固定費・積立</h3><button class="btn sm" data-open="fixed">＋ 追加</button></div><div class="list" id="mFixed"></div></div>
+  <div class="card"><h3>カテゴリ別</h3><div class="list" id="mCats"></div></div>
+  <div class="card"><div class="row"><h3 class="sp" style="margin:0">明細</h3><button class="btn sm" data-open="tx">＋ 記録</button></div><div id="mList"></div></div>
+  <div class="card"><h3>精算の記録</h3><div class="list" id="mSettleLog"></div></div>
  </div>
- <div class="card row" id="mSettleCard">
-  <div class="ic a"><svg><use href="#i-hand"/></svg></div>
-  <div class="sp"><div class="lbl">立替の精算</div><div class="dm" style="font-size:24px" id="mSettle">精算なし</div></div>
-  <button class="btn sm ghost" id="settleBtn" hidden>精算した</button>
+ <div id="mMePane" hidden style="display:grid;gap:12px">
+  <div class="card">
+   <span class="lbl">自分の支出<svg style="width:12px;height:12px;margin-inline-start:6px;vertical-align:-1px"><use href="#i-lock"/></svg></span>
+   <div class="big" id="mMine">¥0</div>
+   <div class="row sub" style="margin-top:6px"><span id="mMeShare"></span><span class="sp"></span><span id="mMeIn"></span></div>
+  </div>
+  <div class="card"><div class="row"><h3 class="sp" style="margin:0">自分の貯金</h3><button class="btn sm" data-open="save">＋ 入金・出金</button></div>
+   <div class="big" id="mSaveM" style="margin-top:8px">¥0</div><div class="sub" id="mSaveMSub"></div><div class="list" id="mSaveMList"></div></div>
+  <div class="card"><div class="row"><h3 class="sp" style="margin:0">自分の固定費・積立</h3><button class="btn sm" data-open="fixed">＋ 追加</button></div><div class="list" id="mFixedMe"></div></div>
+  <div class="card"><h3>カテゴリ別</h3><div class="list" id="mCatsMe"></div></div>
+  <div class="card"><div class="row"><h3 class="sp" style="margin:0">明細</h3><button class="btn sm" data-open="tx">＋ 記録</button></div><div id="mListMe"></div></div>
  </div>
- <div class="card"><h3>精算の記録</h3><div class="list" id="mSettleLog"></div></div>
- <div class="card"><div class="row"><h3 class="sp" style="margin:0">毎月の固定費</h3><button class="btn sm" data-open="fixed">＋ 固定費</button></div><div class="list" id="mFixed"></div></div>
- <div class="card row"><div class="ic"><svg><use href="#i-lock"/></svg></div><div class="sp"><div class="lbl">自分の分（自分だけに表示）</div><div class="dm" style="font-size:24px" id="mMine">¥0</div></div></div>
- <div class="card"><h3>カテゴリ別</h3><div class="list" id="mCats"></div></div>
- <div class="card"><div class="row"><h3 class="sp" style="margin:0">明細</h3><button class="btn sm" data-open="tx">＋ 記録</button></div><div id="mList"></div></div>
 </section>
 
 <!-- TASKS -->
@@ -419,16 +436,31 @@ section[data-v=chat].on{display:flex;flex-direction:column;gap:10px;min-height:c
  </form>
 </dialog>
 
+<!-- savings sheet -->
+<dialog class="sheet" id="shSave">
+ <div class="grab"></div>
+ <h2 id="svT">二人の貯金</h2>
+ <form id="svForm">
+  <div class="seg" id="svType"><button type="button" data-v="in" aria-pressed="true">入金</button><button type="button" data-v="out" aria-pressed="false">出金</button></div>
+  <label class="amtIn"><span>¥</span><input type="number" id="svAmt" inputmode="numeric" min="1" step="1" placeholder="0" aria-label="金額" required></label>
+  <div class="field" id="svWhoF"><span class="lbl">だれのお金から</span><div class="chips" id="svWho"></div></div>
+  <div class="field"><span class="lbl">日付</span><input type="date" id="svDate" required></div>
+  <div class="field"><span class="lbl">メモ</span><input id="svMemo" placeholder="ボーナスから など"></div>
+  <button class="btn w">記録する</button>
+ </form>
+</dialog>
+
 <!-- fixed sheet -->
 <dialog class="sheet" id="shFixed">
  <div class="grab"></div>
  <h2 id="fxT">毎月の固定費</h2>
  <form id="fxForm">
+  <div class="seg" id="fxKind"><button type="button" data-v="pay" aria-pressed="true">支払い</button><button type="button" data-v="save" aria-pressed="false">貯金の積立</button></div>
   <input id="fxTitle" placeholder="家賃、電気代、サブスク など" required>
   <label class="amtIn"><span>¥</span><input type="number" id="fxAmt" inputmode="numeric" min="1" step="1" placeholder="0" aria-label="金額" required></label>
-  <div class="field"><span class="lbl">カテゴリ</span><div class="chips" id="fxCat"></div></div>
-  <div class="field"><span class="lbl">払う人</span><div class="chips" id="fxPayer"></div></div>
-  <div class="field"><span class="lbl">毎月の記録日</span><input type="number" id="fxDay" min="1" max="31" inputmode="numeric"></div>
+  <div class="field" id="fxCatF"><span class="lbl">カテゴリ</span><div class="chips" id="fxCat"></div></div>
+  <div class="field" id="fxPayerF"><span class="lbl" id="fxPayerL">払う人</span><div class="chips" id="fxPayer"></div></div>
+  <div class="field"><span class="lbl">毎月の日</span><div class="chips" id="fxDayC"></div><input type="number" id="fxDay" min="1" max="30" inputmode="numeric" placeholder="日にち" hidden></div>
   <button class="btn w">保存</button>
   <button type="button" class="btn ghost w" id="fxDel" hidden>この固定費をやめる</button>
  </form>
@@ -531,7 +563,7 @@ const setSeg=(el,v)=>{for(const x of el.children)x.setAttribute('aria-pressed',x
 
 // ---------- state ----------
 let db=null,me=null,ai=null,dl=null;
-const S={cfg:{budget:0,cats:DEF_CATS},members:{},tx:{},tasks:{},cal:{},fixed:{},settle:{}};
+const S={cfg:{budget:0,cats:DEF_CATS},members:{},tx:{},tasks:{},cal:{},fixed:{},settle:{},save:{}};
 let P={};
 const priv=()=>'data/users/'+me;
 const partner=()=>Object.keys(S.members).find(i=>i!==me)||null;
@@ -659,24 +691,46 @@ function renderHome(){
  for(const t of openTasks('todo'))if(t.due===tdy||t.due===tmr)items.push([t.due+'99','list','s',t.title,`${t.due===tdy?'今日':'明日'}まで・担当：${nm(t.who)}`]);
  $('hToday').innerHTML=items.length?items.sort().map(i=>`<div class="it">${ico(i[1],i[2])}<div class="main"><span class="ttl">${esc(i[3])}</span><span class="sub">${esc(i[4])}</span></div></div>`).join(''):'<div class="empty">予定はありません</div>';
 }
+function saveRows(list,scope){return list.slice(0,6).map(([id,x])=>`<div class="it" data-del="${esc(id)}" data-path="${scope==='me'?'P':'save'}">${ico('piggy',x.amt<0?'':'s')}<div class="main"><span class="ttl">${esc(x.memo||(x.amt<0?'出金':'入金'))}</span><span class="sub">${esc(md(x.date))}${scope==='both'?'・'+esc(nm(x.who)):''}</span></div><span class="amt ${x.amt<0?'':'in'}">${x.amt<0?'−':'+'}${yen(Math.abs(x.amt))}</span><button class="ib" data-x aria-label="削除"><svg style="width:18px;height:18px;color:var(--mute)"><use href="#i-x"/></svg></button></div>`).join('')}
+function fixedRows(list){return list.length?list.sort((a,b)=>(a.day||0)-(b.day||0)).map(f=>`<div class="it" data-fx="${esc(f.id)}" style="cursor:pointer">${ico(f.kind==='save'?'piggy':'yen',f.kind==='save'?'s':'')}<div class="main"><span class="ttl">${esc(f.title)}</span><span class="sub">${everyTxt(f.day)}・${f.kind==='save'?'積立':esc(f.cat)}${f._p?'':'・'+esc(nm(f.payer))+(f.kind==='save'?'が入れる':'が支払い')}</span></div><span class="amt">${yen(f.amt)}</span></div>`).join(''):'<div class="empty">—</div>'}
+function catRows(byCat){const max=Math.max(1,...Object.values(byCat));
+ const names=[...new Set([...S.cfg.cats.map(c=>c[0]),...Object.keys(byCat)])].filter(c=>byCat[c]).sort((a,b)=>byCat[b]-byCat[a]);
+ return names.map(c=>{const v=byCat[c],bud=(S.cfg.cats.find(x=>x[0]===c)||[])[1]||0;const p=bud?Math.min(100,v/bud*100):v/max*100;
+  return`<div class="it" style="display:grid;gap:6px;min-height:0;padding:10px 0"><div class="row"><span class="ttl sp">${esc(c)}</span><span class="amt">${yen(v)}</span>${bud?`<span class="sub">/ ${yen(bud)}</span>`:''}</div><div class="bar2"><i class="${bud?barCls(v,bud):''}" style="width:${p}%"></i></div></div>`}).join('')||'<div class="empty">—</div>'}
+function txRows(l){let h='',last='';
+ for(const t of l){if(t.date!==last){last=t.date;const d=parse(t.date);h+=`<div class="day">${d.getMonth()+1}月${d.getDate()}日（${WD[d.getDay()]}）</div>`}
+  h+=`<div class="it" data-del="${esc(t.id)}" data-path="${t._p?'P':'tx'}">${t._p?ico('lock'):ico('yen',t.type==='in'?'s':'')}<div class="main"><span class="ttl">${esc(t.memo||t.cat)}</span><span class="sub">${esc(t.cat)}${t._p?'':'・'+esc(nm(t.payer))+'が支払い'}${t.for!=='both'&&!t._p?`・${esc(nm(t.for))}の分`:''}${t.settled?'・精算済':''}</span></div><span class="amt ${t.type==='in'?'in':''}">${t.type==='in'?'+':''}${yen(t.amt)}</span><button class="ib" data-x aria-label="削除"><svg style="width:18px;height:18px;color:var(--mute)"><use href="#i-x"/></svg></button></div>`}
+ return h||'<div class="empty">—</div>'}
 function renderMoney(){
  const[y,m]=mon.split('-');$('mMonth').textContent=`${y}年${+m}月`;
+ setSeg($('mSeg'),mTab);$('mBothPane').hidden=mTab!=='both';$('mMePane').hidden=mTab!=='me';
  const s=sums(mon),b=+S.cfg.budget||0;
- $('mOut').textContent=yen(s.out);$('mMine').textContent=yen(s.mine);$('mIn').textContent=s.inn?`収入 ${yen(s.inn)}`:'';
+ // two of us
+ $('mOut').textContent=yen(s.out);$('mIn').textContent=s.inn?`収入 ${yen(s.inn)}`:'';
  $('mBar').style.width=(b?Math.min(100,s.out/b*100):0)+'%';$('mBar').className=b?barCls(s.out,b):'';
  $('mBudget').textContent=b?`予算 ${yen(b)}・残り ${yen(b-s.out)}`:'予算 —・残り —';
- const sl=Object.values(S.settle).sort((a,b)=>(b.at||0)-(a.at||0));
+ const bal=settle();$('mSettle').textContent=partner()?settleTxt(bal):'—';$('settleBtn').hidden=Math.abs(bal)<1;
+ const sb=Object.entries(S.save).sort((a,b2)=>a[1].date<b2[1].date?1:a[1].date>b2[1].date?-1:(b2[1].at||0)-(a[1].at||0));
+ const tot=sb.reduce((a,[,x])=>a+(+x.amt||0),0),inM={};for(const[,x]of sb)if(String(x.date).startsWith(mon))inM[x.who]=(inM[x.who]||0)+(+x.amt||0);
+ const mSum=Object.values(inM).reduce((a,v)=>a+v,0);
+ $('mSaveB').textContent=yen(tot);$('mSaveBSub').textContent=`${+m}月 ${mSum<0?'−':'+'}${yen(Math.abs(mSum))}`+(Object.keys(inM).length?'（'+Object.entries(inM).map(([w,v])=>`${nm(w)} ${yen(v)}`).join('・')+'）':'');
+ $('mSaveBList').innerHTML=saveRows(sb,'both');
+ const fxl=allFixed();$('mFixed').innerHTML=fixedRows(fxl.filter(f=>!f._p));
+ $('mCats').innerHTML=catRows(s.byCat);
+ $('mList').innerHTML=txRows(s.l.filter(t=>!t._p));
+ const sl=Object.values(S.settle).sort((a,b2)=>(b2.at||0)-(a.at||0));
  $('mSettleLog').innerHTML=sl.length?sl.slice(0,12).map(x=>`<div class="it">${ico('hand')}<div class="main"><span class="ttl">${esc(nm(x.from))} → ${esc(nm(x.to))}　${yen(x.amt)}</span><span class="sub">${esc(md(x.date))}・${x.n}件をまとめて精算</span></div></div>`).join(''):'<div class="empty">—</div>';
- const fx=Object.entries(S.fixed).sort((a,b)=>(a[1].day||0)-(b[1].day||0));
- $('mFixed').innerHTML=fx.length?fx.map(([id,f])=>`<div class="it" data-fx="${esc(id)}" style="cursor:pointer">${ico('yen')}<div class="main"><span class="ttl">${esc(f.title)}</span><span class="sub">毎月${f.day}日・${esc(f.cat)}・${esc(nm(f.payer))}が支払い</span></div><span class="amt">${yen(f.amt)}</span></div>`).join(''):'<div class="empty">—</div>';
- const bal=settle();$('mSettle').textContent=partner()?settleTxt(bal):'相手が参加すると計算します';$('settleBtn').hidden=Math.abs(bal)<1;
- const max=Math.max(1,...Object.values(s.byCat));
- $('mCats').innerHTML=S.cfg.cats.filter(([c])=>s.byCat[c]).sort((a,b2)=>(s.byCat[b2[0]]||0)-(s.byCat[a[0]]||0)).map(([c,bud])=>{const v=s.byCat[c];const p=bud?Math.min(100,v/bud*100):v/max*100;
-  return`<div class="it" style="display:grid;gap:6px;min-height:0;padding:10px 0"><div class="row"><span class="ttl sp">${esc(c)}</span><span class="amt">${yen(v)}</span>${bud?`<span class="sub">/ ${yen(bud)}</span>`:''}</div><div class="bar2"><i class="${bud?barCls(v,bud):''}" style="width:${p}%"></i></div></div>`}).join('')||'<div class="empty">まだ記録がありません</div>';
- let h='',last='';
- for(const t of s.l){if(t.date!==last){last=t.date;const d=parse(t.date);h+=`<div class="day">${d.getMonth()+1}月${d.getDate()}日（${WD[d.getDay()]}）</div>`}
-  h+=`<div class="it" data-del="${esc(t.id)}" data-p="${t._p}">${t._p?ico('lock'):ico('yen',t.type==='in'?'s':'')}<div class="main"><span class="ttl">${esc(t.memo||t.cat)}</span><span class="sub">${t._p?'自分だけ':esc(t.cat)}・${esc(nm(t.payer))}が支払い${t.for!=='both'&&!t._p?`・${esc(nm(t.for))}の分`:''}${t.settled?'・精算済':''}</span></div><span class="amt ${t.type==='in'?'in':''}">${t.type==='in'?'+':''}${yen(t.amt)}</span><button class="ib" data-x aria-label="削除"><svg style="width:18px;height:18px;color:var(--mute)"><use href="#i-x"/></svg></button></div>`}
- $('mList').innerHTML=h||'<div class="empty">この月の記録はまだありません</div>';
+ // just me
+ const pl=s.l.filter(t=>t._p),byMe={};let inMe=0;for(const t of pl){if(t.type==='in')inMe+=+t.amt||0;else byMe[t.cat]=(byMe[t.cat]||0)+(+t.amt||0)}
+ $('mMine').textContent=yen(s.mine);$('mMeIn').textContent=inMe?`収入 ${yen(inMe)}`:'';
+ const share=s.l.filter(t=>!t._p&&t.type!=='in').reduce((a,t)=>a+(t.for==='both'?(+t.amt||0)/2:t.for===me?+t.amt||0:0),0);
+ $('mMeShare').textContent=`二人の分のうち自分の負担 ${yen(Math.round(share))}`;
+ const sp=Object.entries(P).filter(([,v])=>v.k==='save').sort((a,b2)=>a[1].date<b2[1].date?1:a[1].date>b2[1].date?-1:(b2[1].at||0)-(a[1].at||0));
+ const totM=sp.reduce((a,[,x])=>a+(+x.amt||0),0),mM=sp.filter(([,x])=>String(x.date).startsWith(mon)).reduce((a,[,x])=>a+(+x.amt||0),0);
+ $('mSaveM').textContent=yen(totM);$('mSaveMSub').textContent=`${+m}月 ${mM<0?'−':'+'}${yen(Math.abs(mM))}`;$('mSaveMList').innerHTML=saveRows(sp,'me');
+ $('mFixedMe').innerHTML=fixedRows(fxl.filter(f=>f._p));
+ $('mCatsMe').innerHTML=catRows(byMe);
+ $('mListMe').innerHTML=txRows(pl);
 }
 function renderTasks(){
  const shop=openTasks('shop').sort((a,b)=>(a.at||0)-(b.at||0));
@@ -742,7 +796,7 @@ function renderCal(){
 }
 
 // ---------- sheets ----------
-const sheets=['shAct','shTx','shTask','shBuy','shEv','shFixed'];
+const sheets=['shAct','shTx','shTask','shBuy','shEv','shFixed','shSave'];
 function openSheet(id){for(const s of sheets)if(s!==id&&$(s).open)$(s).close();$(id).showModal()}
 for(const s of sheets)$(s).addEventListener('click',e=>{if(e.target===$(s))$(s).close()});
 $('fab').onclick=()=>{vib();openSheet('shAct')};
@@ -751,35 +805,58 @@ $('shAct').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if
  else if(g==='shop'){location.hash='tasks';setTab('shop');setTimeout(()=>$('shopIn').focus(),50)}
  else openForm(g)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)openForm(b.dataset.open)});
-function openForm(g){if(g==='fixed')openFx();else if(g==='tx')openTx();else if(g==='task')openTask();else if(g==='ev')openEv(null,sel)}
+function openForm(g){if(g==='save')openSave();else if(g==='fixed')openFx();else if(g==='tx')openTx();else if(g==='task')openTask();else if(g==='ev')openEv(null,sel)}
 
 // fixed costs: recorded automatically each month on their day (one record per month, same id on both phones)
 const loaded=new Set();let fxRunning=false;
 const ym=d=>d.slice(0,7),nextYm=m=>{const[y,mo]=m.split('-').map(Number);return mo===12?`${y+1}-01`:`${y}-${pad(mo+1)}`};
 function fxDate(m,day){const[y,mo]=m.split('-').map(Number);return`${m}-${pad(Math.min(day,new Date(y,mo,0).getDate()))}`}
-async function runFixed(){if(!db||fxRunning||!loaded.has('tx')||!loaded.has('fixed'))return;fxRunning=true;
+const dayTxt=d=>+d>=31?'月末':`${d}日`,everyTxt=d=>+d>=31?'毎月末':`毎月${d}日`;
+function allFixed(){return Object.entries(S.fixed).map(([id,f])=>({id,...f,_p:0})).concat(Object.entries(P).filter(([,v])=>v.k==='fixed').map(([id,f])=>({id,...f,_p:1})))}
+async function runFixed(){if(!db||fxRunning||!['tx','fixed','save','priv'].every(k=>loaded.has(k)))return;fxRunning=true;
  try{const t=today(),cur=ym(t);
-  for(const[fid,f]of Object.entries(S.fixed)){let m=f.last?nextYm(f.last):f.start||cur,last=f.last;
-   while(m<=cur){const d=fxDate(m,+f.day||1);if(d>t)break;const id=`fx-${fid}-${m}`;
-    if(!S.tx[id])await put('tx',id,{type:'out',date:d,amt:+f.amt||0,cat:f.cat||'その他',payer:f.payer||me,for:'both',memo:f.title+'（固定費）',by:f.by||me,at:Date.now(),fx:fid});
+  for(const f of allFixed()){let m=f.last?nextYm(f.last):f.start||cur,last=f.last;
+   while(m<=cur){const d=fxDate(m,+f.day||1);if(d>t)break;const id=`fx-${f.id}-${m}`,save=f.kind==='save';
+    const memo=f.title+(save?'（積立）':'（固定費）');
+    if(f._p){if(!P[id])await put(priv(),id,save?{k:'save',date:d,amt:+f.amt||0,memo,at:Date.now()}:{k:'tx',type:'out',date:d,amt:+f.amt||0,cat:f.cat||'その他',payer:me,for:me,memo,by:me,at:Date.now()})}
+    else if(save){if(!S.save[id])await put('save',id,{date:d,amt:+f.amt||0,who:f.payer||me,memo,by:f.by||me,at:Date.now()})}
+    else if(!S.tx[id])await put('tx',id,{type:'out',date:d,amt:+f.amt||0,cat:f.cat||'その他',payer:f.payer||me,for:'both',memo,by:f.by||me,at:Date.now(),fx:f.id});
     last=m;m=nextYm(m)}
-   if(last!==f.last&&S.fixed[fid])await put('fixed',fid,{...S.fixed[fid],last})}
+   if(last!==f.last){const{id,_p,...o}=f;await put(_p?priv():'fixed',id,{...o,last})}}
  }finally{fxRunning=false}}
-let fx={},fxEdit=null;
-function openFx(id){fxEdit=id||null;const f=id?S.fixed[id]:null,p=partner();
- fx={cat:f?.cat||S.cfg.cats[0]?.[0]||'その他',payer:f?.payer||me};
- $('fxT').textContent=f?'固定費を編集':'毎月の固定費';$('fxTitle').value=f?.title||'';$('fxAmt').value=f?.amt||'';$('fxDay').value=f?.day||+today().slice(8);
+let fx={},fxEdit=null,fxScope='both';
+function openFx(id,scope){const f=id?(S.fixed[id]||P[id]):null;fxEdit=id||null;fxScope=f?(S.fixed[id]?'both':'me'):scope||mTab;const p=partner();
+ fx={cat:f?.cat||S.cfg.cats[0]?.[0]||'その他',payer:f?.payer||me,kind:f?.kind||'pay',day:f?.day||10};
+ const paint=()=>{setSeg($('fxKind'),fx.kind);$('fxCatF').hidden=fx.kind==='save';$('fxPayerF').hidden=fxScope==='me';$('fxPayerL').textContent=fx.kind==='save'?'入れる人':'払う人';
+  $('fxTitle').placeholder=fx.kind==='save'?'毎月の貯金 など':'家賃、電気代、サブスク など';
+  const dv=+fx.day>=31?'end':+fx.day===10?'10':'other';chips($('fxDayC'),[['10','10日'],['end','月末'],['other','ほかの日']],dv,v=>{if(v==='10')fx.day=10;else if(v==='end')fx.day=31;else fx.day=+$('fxDay').value||(+today().slice(8)>30?30:+today().slice(8));paint()});
+  $('fxDay').hidden=dv!=='other';if(dv==='other')$('fxDay').value=fx.day};
+ $('fxKind').onclick=e=>{const b=e.target.closest('button');if(!b)return;fx.kind=b.dataset.v;if(!fxEdit)fx.day=fx.kind==='save'?31:10;paint()};
+ $('fxDay').oninput=()=>{fx.day=Math.max(1,Math.min(30,+$('fxDay').value||1))};
+ $('fxT').textContent=(fxScope==='me'?'自分の':'二人の')+(f?'固定費・積立を編集':'固定費・積立');$('fxTitle').value=f?.title||'';$('fxAmt').value=f?.amt||'';
  chips($('fxCat'),S.cfg.cats.map(c=>[c[0],c[0]]),fx.cat,v=>fx.cat=v);
- chips($('fxPayer'),[[me,nm(me)],...(p?[[p,nm(p)]]:[])],fx.payer,v=>fx.payer=v);
- $('fxDel').hidden=!f;$('fxDel').textContent='この固定費をやめる';delete $('fxDel').dataset.sure;openSheet('shFixed')}
-function saveFixed(o,id){const t=today(),day=Math.max(1,Math.min(31,Math.round(+o.day)||1)),old=id?S.fixed[id]:null;
- const f={title:o.title,amt:Math.round(+o.amt)||0,cat:o.cat,payer:o.payer,day,by:old?.by||me,at:old?.at||Date.now(),start:old?.start||ym(t)};
- // a new fixed cost whose day already passed this month starts next month
+ chips($('fxPayer'),[[me,nm(me)],...(p?[[p,nm(p)]]:[])],fx.payer,v=>fx.payer=v);paint();
+ $('fxDel').hidden=!f;$('fxDel').textContent='これをやめる';delete $('fxDel').dataset.sure;openSheet('shFixed')}
+function saveFixed(o,id,scope='both'){const t=today(),day=Math.max(1,Math.min(31,Math.round(+o.day)||1)),old=id?(S.fixed[id]||P[id]):null;
+ if(old)scope=S.fixed[id]?'both':'me';
+ const f={title:o.title,amt:Math.round(+o.amt)||0,kind:o.kind==='save'?'save':'pay',cat:o.cat||'その他',payer:scope==='me'?me:o.payer||me,day,by:old?.by||me,at:old?.at||Date.now(),start:old?.start||ym(t)};
+ // when this month's day has already passed, the first record is next month
  if(!old&&fxDate(ym(t),day)<t)f.last=ym(t);else if(old?.last)f.last=old.last;
- if(!f.title||!f.amt)return false;id=id||uid();S.fixed[id]=f;put('fixed',id,f).then(runFixed);return true}
-$('fxForm').addEventListener('submit',e=>{e.preventDefault();if(saveFixed({title:$('fxTitle').value.trim(),amt:$('fxAmt').value,cat:fx.cat,payer:fx.payer,day:$('fxDay').value},fxEdit)){$('shFixed').close();toast('保存しました')}});
-$('fxDel').onclick=()=>{const b=$('fxDel');if(!fxEdit)return;if(b.dataset.sure){del('fixed',fxEdit);$('shFixed').close()}else{b.dataset.sure=1;b.textContent='もう一度押すとやめます'}};
+ if(!f.title||!f.amt)return false;id=id||uid();
+ if(scope==='me'){P[id]={k:'fixed',...f};put(priv(),id,{k:'fixed',...f}).then(runFixed)}else{S.fixed[id]=f;put('fixed',id,f).then(runFixed)}return true}
+$('fxForm').addEventListener('submit',e=>{e.preventDefault();if(saveFixed({title:$('fxTitle').value.trim(),amt:$('fxAmt').value,kind:fx.kind,cat:fx.cat,payer:fx.payer,day:fx.day},fxEdit,fxScope)){$('shFixed').close();toast('保存しました')}});
+$('fxDel').onclick=()=>{const b=$('fxDel');if(!fxEdit)return;if(b.dataset.sure){del(S.fixed[fxEdit]?'fixed':priv(),fxEdit);$('shFixed').close()}else{b.dataset.sure=1;b.textContent='もう一度押すとやめます'}};
+// savings
+let sv={},svScope='both';
+function openSave(scope){svScope=scope||mTab;const p=partner();sv={type:'in',who:me};
+ $('svT').textContent=svScope==='me'?'自分の貯金':'二人の貯金';setSeg($('svType'),'in');$('svAmt').value='';$('svMemo').value='';$('svDate').value=today();
+ $('svWhoF').hidden=svScope==='me';chips($('svWho'),[[me,nm(me)],...(p?[[p,nm(p)]]:[])],me,v=>sv.who=v);openSheet('shSave');setTimeout(()=>$('svAmt').focus(),80)}
+seg($('svType'),v=>sv.type=v);
+function saveSaving(o,scope){const a=Math.round(Math.abs(+o.amt))||0;if(!a)return false;const amt=o.type==='out'?-a:a,date=/^\d{4}-\d\d-\d\d$/.test(o.date||'')?o.date:today();
+ if(scope==='me')put(priv(),uid(),{k:'save',date,amt,memo:o.memo||'',at:Date.now()});else put('save',uid(),{date,amt,who:o.who||me,memo:o.memo||'',by:me,at:Date.now()});return true}
+$('svForm').addEventListener('submit',e=>{e.preventDefault();if(saveSaving({type:sv.type,amt:$('svAmt').value,who:sv.who,date:$('svDate').value,memo:$('svMemo').value.trim()},svScope)){$('shSave').close();toast('記録しました')}});
 document.addEventListener('click',e=>{const it=e.target.closest('[data-fx]');if(it)openFx(it.dataset.fx)});
+let mTab='both';seg($('mSeg'),v=>{mTab=v;renderMoney()});
 
 // tx sheet
 let tx={};
@@ -789,7 +866,7 @@ function openTx(){
  chips($('txCat'),S.cfg.cats.map(c=>[c[0],c[0]]),tx.cat,v=>tx.cat=v);
  chips($('txPayer'),[[me,nm(me)],...(p?[[p,nm(p)]]:[])],me,v=>tx.payer=v);
  const forNote=()=>$('txForNote').textContent=tx.for===me&&tx.payer===me?'自分だけが見える場所に保存します':'';
- chips($('txFor'),[['both','二人の分'],[me,'自分の分'],...(p?[[p,nm(p)+'の分']]:[])],'both',v=>{tx.for=v;forNote()});forNote();
+ tx.for=mTab==='me'&&location.hash==='#money'?me:'both';chips($('txFor'),[['both','二人の分'],[me,'自分の分'],...(p?[[p,nm(p)+'の分']]:[])],tx.for,v=>{tx.for=v;forNote()});forNote();
  openSheet('shTx');setTimeout(()=>$('txAmt').focus(),80);
 }
 seg($('txType'),v=>tx.type=v);
@@ -813,8 +890,8 @@ $('buyForm').addEventListener('submit',e=>{e.preventDefault();const t=S.tasks[bu
 // ---------- UI: money ----------
 $('mPrev').onclick=()=>{mon=addMonth(mon+'-01',-1).slice(0,7);renderMoney()};
 $('mNext').onclick=()=>{mon=addMonth(mon+'-01',1).slice(0,7);renderMoney()};
-$('mList').addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(!x)return;const r=x.closest('[data-del]');
- if(x.dataset.sure){del(r.dataset.p==='1'?priv():'tx',r.dataset.del)}else{x.dataset.sure=1;x.style.background='var(--soft)';toast('もう一度押すと削除します');setTimeout(()=>{if(x.isConnected){delete x.dataset.sure;x.style.background=''}},3000)}});
+document.querySelector('section[data-v=money]').addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(!x)return;const r=x.closest('[data-del]');if(!r)return;
+ if(x.dataset.sure){del(r.dataset.path==='P'?priv():r.dataset.path,r.dataset.del)}else{x.dataset.sure=1;x.style.background='var(--soft)';toast('もう一度押すと削除します');setTimeout(()=>{if(x.isConnected){delete x.dataset.sure;x.style.background=''}},3000)}});
 $('settleBtn').onclick=async()=>{const bal=settle(),p=partner();if(!p||Math.abs(bal)<1)return;const ids=[];
  for(const[id,t]of Object.entries(S.tx))if(!t.settled&&t.type!=='in'&&t.payer!==t.for){ids.push(id);await put('tx',id,{...t,settled:true})}
  await put('settle',uid(),{date:today(),amt:Math.round(Math.abs(bal)),from:bal>0?p:me,to:bal>0?me:p,n:ids.length,by:me,at:Date.now()});toast('精算を記録しました')};
@@ -920,7 +997,8 @@ function describe(p){switch(p.type){
  case'shop':return`買い物リスト\n${(p.items||[]).join('、')}`;
  case'task':return`タスク「${p.title}」\n担当：${!p.assignee||p.assignee==='both'||p.assignee==='either'?'二人':nm(who(p.assignee))}${p.due?'・'+md(p.due)+'まで':''}${p.repeat&&p.repeat!=='none'?'・'+(p.repeat==='weekly'?'毎週':'毎月'):''}`;
  case'event':return`カレンダー「${p.title}」\n${p.date?md(p.date):''}${p.time?' '+p.time:''}${p.anniv?'・記念日'+(p.yearly?'（毎年）':''):p.repeat&&REPN[p.repeat]?'・'+REPN[p.repeat]:''}${p.label?'・'+p.label:''}`;
- case'fixed':return`毎月の固定費「${p.title}」\n${yen(p.amount)}・毎月${p.day||1}日・${nm(who(p.payer||'me'))}が支払い`;
+ case'fixed':return`${p.scope==='me'?'自分の':'二人の'}${p.kind==='save'?'毎月の積立':'毎月の固定費'}「${p.title}」\n${yen(p.amount)}・${everyTxt(p.day||(p.kind==='save'?31:10))}${p.scope==='me'?'':'・'+nm(who(p.payer||'me'))}`;
+ case'saving':return`${p.scope==='me'?'自分の貯金':'二人の貯金'}　${p.direction==='out'?'出金':'入金'} ${yen(p.amount)}\n${p.date?md(p.date):''}${p.scope==='me'?'':'・'+nm(who(p.who||'me'))}${p.memo?'・'+p.memo:''}`;
  case'budget':return`設定：二人の分の月の予算\n${+p.amount?yen(+p.amount):'予算なし'}`;
  case'category':return p.remove?`設定：カテゴリ「${p.name}」を削除`:`設定：カテゴリ「${p.name}」\n月の予算 ${+p.budget?yen(+p.budget):'なし'}`;
  case'nick':return`設定：${nm(me)}の呼び名\n${p.name}`;
@@ -933,7 +1011,8 @@ function apply(p){const pt=partner();
  if(p.type==='event'){if(!p.title||!/^\d{4}-\d\d-\d\d$/.test(p.date||''))return false;
   const o={kind:p.anniv?'anniv':'plan',title:p.title,date:p.date,time:/^\d\d:\d\d$/.test(p.time||'')?p.time:'',note:'',by:me,at:Date.now()};const lc=PAL.find(c=>p.label&&labName(c)===p.label);o.col=lc||(p.anniv?ANNCOL:lastCol);if(!p.anniv&&['weekly','monthly','yearly'].includes(p.repeat))o.rep=p.repeat;
   if(p.anniv)Object.assign(o,{yearly:!!p.yearly,remind:[30,14,7,1],priv:'shared',steps:[]});put('cal',uid(),o);return true}
- if(p.type==='fixed')return saveFixed({title:String(p.title||'').trim(),amt:p.amount,cat:S.cfg.cats.some(c=>c[0]===p.cat)?p.cat:'その他',payer:who(p.payer||'me')||me,day:p.day},null);
+ if(p.type==='fixed')return saveFixed({title:String(p.title||'').trim(),amt:p.amount,kind:p.kind,cat:S.cfg.cats.some(c=>c[0]===p.cat)?p.cat:'その他',payer:who(p.payer||'me')||me,day:p.day||(p.kind==='save'?31:10)},null,p.scope==='me'?'me':'both');
+ if(p.type==='saving')return saveSaving({type:p.direction==='out'?'out':'in',amt:p.amount,who:who(p.who||'me')||me,date:p.date,memo:p.memo||''},p.scope==='me'?'me':'both');
  if(p.type==='budget'||p.type==='category'){const cfg={budget:+S.cfg.budget||0,cats:S.cfg.cats.map(c=>[...c])};
   if(p.type==='budget'){const a=Math.round(+p.amount);if(!(a>=0))return false;cfg.budget=a}
   else{const n=String(p.name||'').trim();if(!n)return false;const i=cfg.cats.findIndex(c=>c[0]===n);
@@ -959,7 +1038,8 @@ actions の要素は次のいずれか:
 - {"type":"shop","items":["品名", ...]}  … 買うもの（「〜買う」「〜が切れた」）
 - {"type":"task","title":"タスク名","assignee":"me|partner|both","due":"YYYY-MM-DD または空","repeat":"none|weekly|monthly"}  … 担当の名前が書かれていればその人（ユーザー本人なら me、パートナーなら partner）、「二人で」は both、書かれていなければ me。曜日ごとのくり返しは、次のその曜日を due にして repeat=weekly
 - {"type":"event","title":"予定名","date":"YYYY-MM-DD","time":"HH:MM または空","anniv":true/false,"yearly":true/false,"label":"色の名前","repeat":"none|weekly|monthly|yearly"}  … label は決まっている色の名前（${PAL.map(labName).filter(Boolean).join('、')||'まだなし'}）から合うものを選ぶ。合わなければ空
-- {"type":"fixed","title":"名前","amount":整数,"cat":"カテゴリ","payer":"me|partner","day":1〜31}  … 毎月の固定費（家賃・光熱費・サブスクなど「毎月◯日に◯円」）。二人の分として毎月自動で記録される
+- {"type":"fixed","kind":"pay|save","scope":"both|me","title":"名前","amount":整数,"cat":"カテゴリ","payer":"me|partner","day":1〜31}  … 毎月くり返すお金。kind=pay は家賃・光熱費・サブスクなどの支払い、kind=save は毎月の貯金の積立。scope=both は二人の分、me は自分だけ。日が書かれていなければ、引き落とし（pay）は 10、振り込み・積立（save）は月末なので 31
+- {"type":"saving","scope":"both|me","amount":整数,"direction":"in|out","who":"me|partner","date":"YYYY-MM-DD","memo":""}  … 貯金への入金・貯金からの出金（「二人貯金に3万入れた」は scope=both, in）
 - {"type":"budget","amount":整数}  … 二人の分の月の予算を変える（「予算を15万に」）。0 で予算なし
 - {"type":"category","name":"カテゴリ名","budget":整数,"remove":false}  … カテゴリの追加・カテゴリごとの予算の変更。消すときは remove=true
 - {"type":"nick","name":"呼び名"}  … ユーザー本人の呼び名を変える
@@ -1246,10 +1326,10 @@ addEventListener('hashchange',route);route();render();
  if(db&&u){try{me=await u.id()}catch(e){}}
  if(!db||!me){db=null;$('offline').hidden=false;return}
   const err=()=>{toast('同期エラー。再読み込みしてください')};
- const coll=(path,key)=>db.collection(path).onSnapshot(q=>{const o={};for(const x of q.docs)o[x.id]=x.data();if(key)S[key]=o;else P=o;if(key)loaded.add(key);if(key==='tx'||key==='fixed')runFixed();
+ const coll=(path,key)=>db.collection(path).onSnapshot(q=>{const o={};for(const x of q.docs)o[x.id]=x.data();if(key)S[key]=o;else P=o;loaded.add(key||'priv');runFixed();
   if(key==='members'){if(!q.metadata?.fromCache){$('join').hidden=!!o[me];renderJoin()}route()}render()},err);
  db.doc('config/main').onSnapshot(s=>{if(s.exists)S.cfg={...S.cfg,...s.data()};render()},err);
- coll('members','members');coll('tx','tx');coll('tasks','tasks');coll('cal','cal');coll('fixed','fixed');coll('settle','settle');coll(priv(),null);
+ coll('members','members');coll('tx','tx');coll('tasks','tasks');coll('cal','cal');coll('fixed','fixed');coll('settle','settle');coll('save','save');coll(priv(),null);
 })();
 }
 </script>
