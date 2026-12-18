@@ -277,7 +277,6 @@ section[data-v=chat].on{display:flex;flex-direction:column;gap:10px;min-height:c
 <div class="banner" id="join" hidden>
  <b>あなたはどちらですか？</b>
  <div class="row" id="joinPick"></div>
- <span class="sub">あとから設定で変えられます</span>
 </div>
 
 <!-- HOME -->
@@ -617,7 +616,7 @@ function renderHome(){
   `<div class="next">${e.season?after:nx?`<span class="tg f">次</span>${esc(nx.t)}<em>${esc(md(stepDue(e,nx)))}</em>`:s&&s.steps.length?'<span class="tg c">完了</span>準備はすべて完了':s?after:`準備は${esc(nm(e.by))}が進めています`}</div>`;
  }
  const s=sums(today().slice(0,7)),b=+S.cfg.budget||0;
- $('hShared').textContent=yen(s.out);$('hBudget').textContent=b?`残り ${yen(b-s.out)}`:'予算は設定から';
+ $('hShared').textContent=yen(s.out);$('hBudget').textContent=`残り ${b?yen(b-s.out):'—'}`;
  const shop=openTasks('shop').length,req=openTasks('todo').filter(t=>t.who===me||who2(t.who)==='both').length;
  $('hShop').textContent=shop+'件';$('hReq').textContent=req?`自分のタスク ${req}件`:'自分のタスクはなし';
  const al=alerts();
@@ -632,7 +631,7 @@ function renderMoney(){
  const s=sums(mon),b=+S.cfg.budget||0;
  $('mOut').textContent=yen(s.out);$('mMine').textContent=yen(s.mine);$('mIn').textContent=s.inn?`収入 ${yen(s.inn)}`:'';
  $('mBar').style.width=(b?Math.min(100,s.out/b*100):0)+'%';$('mBar').className=b?barCls(s.out,b):'';
- $('mBudget').textContent=b?`予算 ${yen(b)}・残り ${yen(b-s.out)}`:'予算は設定から決められます';
+ $('mBudget').textContent=b?`予算 ${yen(b)}・残り ${yen(b-s.out)}`:'予算 —・残り —';
  const bal=settle();$('mSettle').textContent=partner()?settleTxt(bal):'相手が参加すると計算します';$('settleBtn').hidden=Math.abs(bal)<1;
  const max=Math.max(1,...Object.values(s.byCat));
  $('mCats').innerHTML=S.cfg.cats.filter(([c])=>s.byCat[c]).sort((a,b2)=>(s.byCat[b2[0]]||0)-(s.byCat[a[0]]||0)).map(([c,bud])=>{const v=s.byCat[c];const p=bud?Math.min(100,v/bud*100):v/max*100;
@@ -831,7 +830,7 @@ $('icsBtn').addEventListener('click',async()=>{const data=ics();
  try{await navigator.clipboard.writeText(data);toast('カレンダーデータをコピーしました')}catch(e){toast('書き出せませんでした')}});
 
 // ---------- chat ----------
-const HINTS=['昨日スーパーで3200円、二人の分','牛乳とトイレットペーパー買う','明日までにゴミ捨て 担当は優衣','12/24 19時 ディナー','毎週火曜は燃えるゴミ'];
+const HINTS=['昨日スーパーで3200円、二人の分','牛乳とトイレットペーパー買う','明日までにゴミ捨て 担当は優衣','12/24 19時 ディナー','予算を15万円にして','毎週火曜は燃えるゴミ'];
 $('hints').innerHTML=HINTS.map(h=>`<button type="button">${esc(h)}</button>`).join('');
 $('hints').addEventListener('click',e=>{const b=e.target.closest('button');if(b){$('chatIn').value=b.textContent;$('chatIn').focus();grow()}});
 const grow=()=>{const t=$('chatIn');t.style.height='auto';t.style.height=Math.min(120,t.scrollHeight)+'px'};
@@ -850,6 +849,9 @@ function describe(p){switch(p.type){
  case'shop':return`買い物リスト\n${(p.items||[]).join('、')}`;
  case'task':return`タスク「${p.title}」\n担当：${!p.assignee||p.assignee==='both'||p.assignee==='either'?'二人':nm(who(p.assignee))}${p.due?'・'+md(p.due)+'まで':''}${p.repeat&&p.repeat!=='none'?'・'+(p.repeat==='weekly'?'毎週':'毎月'):''}`;
  case'event':return`カレンダー「${p.title}」\n${p.date?md(p.date):''}${p.time?' '+p.time:''}${p.anniv?'・記念日'+(p.yearly?'（毎年）':''):'・'+(p.who==='me'?nm(me):p.who==='partner'&&partner()?nm(partner()):'二人')}`;
+ case'budget':return`設定：二人の分の月の予算\n${+p.amount?yen(+p.amount):'予算なし'}`;
+ case'category':return p.remove?`設定：カテゴリ「${p.name}」を削除`:`設定：カテゴリ「${p.name}」\n月の予算 ${+p.budget?yen(+p.budget):'なし'}`;
+ case'nick':return`設定：${nm(me)}の呼び名\n${p.name}`;
  default:return'（不明な内容）'}}
 function apply(p){const pt=partner();
  if(p.type==='expense'||p.type==='income'){let f=p.for==='me'?me:p.for==='partner'?pt:'both';if(!f)f='both';
@@ -859,6 +861,13 @@ function apply(p){const pt=partner();
  if(p.type==='event'){if(!p.title||!/^\d{4}-\d\d-\d\d$/.test(p.date||''))return false;
   const o={kind:p.anniv?'anniv':'plan',title:p.title,date:p.date,time:/^\d\d:\d\d$/.test(p.time||'')?p.time:'',note:'',by:me,at:Date.now()};if(!p.anniv)o.who=p.who==='me'?me:p.who==='partner'&&partner()?partner():'both';
   if(p.anniv)Object.assign(o,{yearly:!!p.yearly,remind:[30,14,7,1],priv:'shared',steps:[]});put('cal',uid(),o);return true}
+ if(p.type==='budget'||p.type==='category'){const cfg={budget:+S.cfg.budget||0,cats:S.cfg.cats.map(c=>[...c])};
+  if(p.type==='budget'){const a=Math.round(+p.amount);if(!(a>=0))return false;cfg.budget=a}
+  else{const n=String(p.name||'').trim();if(!n)return false;const i=cfg.cats.findIndex(c=>c[0]===n);
+   if(p.remove){if(i<0||cfg.cats.length<2)return false;cfg.cats.splice(i,1)}
+   else{const a=Math.max(0,Math.round(+p.budget||0));if(i<0)cfg.cats.push([n,a]);else cfg.cats[i][1]=a}}
+  S.cfg=cfg;put('config','main',cfg);render();return true}
+ if(p.type==='nick'){const n=String(p.name||'').trim().slice(0,20);if(!n)return false;put('members',me,{nick:n,at:Date.now()});return true}
  return false}
 function prompt(text){const d=new Date();
  return `あなたはカップルの共有家計・生活アプリの入力アシスタントです。ユーザーの話し言葉を、アプリに登録する内容に変換します。
@@ -866,7 +875,8 @@ function prompt(text){const d=new Date();
 
 今日: ${today()}（${WD[d.getDay()]}曜日）
 ユーザー（me）の呼び名: ${nm(me)}／パートナー（partner）の呼び名: ${partner()?nm(partner()):'未参加'}
-家計簿のカテゴリ: ${S.cfg.cats.map(c=>c[0]).join('、')}
+家計簿のカテゴリと月の予算: ${S.cfg.cats.map(c=>c[0]+(c[1]?`(${c[1]}円)`:'(予算なし)')).join('、')}
+二人の分の月の予算: ${+S.cfg.budget?S.cfg.budget+'円':'未設定'}
 
 次のJSONだけを返してください（説明文は不要）:
 {"reply":"日本語で短い返事（1〜2文）","actions":[ ... ]}
@@ -876,6 +886,10 @@ actions の要素は次のいずれか:
 - {"type":"shop","items":["品名", ...]}  … 買うもの（「〜買う」「〜が切れた」）
 - {"type":"task","title":"タスク名","assignee":"me|partner|both","due":"YYYY-MM-DD または空","repeat":"none|weekly|monthly"}  … 担当の名前が書かれていればその人（ユーザー本人なら me、パートナーなら partner）、「二人で」は both、書かれていなければ me。曜日ごとのくり返しは、次のその曜日を due にして repeat=weekly
 - {"type":"event","title":"予定名","date":"YYYY-MM-DD","time":"HH:MM または空","anniv":true/false,"yearly":true/false,"who":"me|partner|both"}  … だれの予定か。二人で行く予定や指定がなければ both
+- {"type":"budget","amount":整数}  … 二人の分の月の予算を変える（「予算を15万に」）。0 で予算なし
+- {"type":"category","name":"カテゴリ名","budget":整数,"remove":false}  … カテゴリの追加・カテゴリごとの予算の変更。消すときは remove=true
+- {"type":"nick","name":"呼び名"}  … ユーザー本人の呼び名を変える
+設定について質問されたら（「予算いくら？」「カテゴリは？」）、上の現在の設定を見て reply で答え、actions は空にする。
 ルール: 「二人の分」「生活費」「食材」は for=both。「自分の」「個人的に」は for=me。払った人が書かれていなければ payer=me。
 「昨日」「明日」「来週金曜」などは今日から計算する。金額の「千円」「1.2万」は整数に直す。
 登録するものがなければ actions は空にして、reply で何を書けばよいか短く案内する。
