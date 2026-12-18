@@ -12,11 +12,10 @@
 :root{color-scheme:dark;
 --bg:#000;--surf:rgba(127,246,255,.045);--ink:#d8f7fa;--mute:#7fb7bd;--line:rgba(127,246,255,.2);--soft:rgba(127,246,255,.1);
 --hi:#7ff6ff;--onhi:#04080a;--main:#ffb84d;--sup:#7ff6ff;--acc:#ffb84d;--over:#ff6b7a;--tab:64px;--grid:rgba(127,246,255,.045);--sheet:#08141a}
-:root[data-theme=light]{color-scheme:light;--bg:#eef5f6;--surf:rgba(0,110,125,.05);--ink:#0b2a2e;--mute:#4f7378;--line:rgba(0,110,125,.22);--soft:rgba(0,110,125,.1);--hi:#00808f;--onhi:#fff;--main:#b86e00;--acc:#b86e00;--over:#c62839;--grid:rgba(0,110,125,.06);--sheet:#f7fbfb}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 input[type=number]{-moz-appearance:textfield;appearance:textfield}input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-html{background:var(--bg)}
+html{background:#000!important}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes pulse{50%{opacity:.35;r:20px}}
 .orb .spin{transform-box:view-box;transform-origin:150px 150px;animation:spin 120s linear infinite}
@@ -60,7 +59,7 @@ section[data-v]{display:none}section[data-v].on{display:grid;gap:12px}
 .hero{display:grid;justify-items:center;gap:4px;padding:0 0 6px}
 .orb{position:relative;width:min(300px,78vw);aspect-ratio:1}
 .orb svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.orb canvas{position:absolute;inset:0;width:100%;height:100%}
+.orb canvas{position:absolute;left:-35%;top:-35%;width:170%;height:170%;pointer-events:none}
 .orb .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .orb .n{font-family:"Chakra Petch",sans-serif;font-weight:500;font-size:min(96px,25vw);line-height:1;color:var(--hi);text-shadow:0 0 6px #000,0 0 22px color-mix(in srgb,var(--hi) 45%,transparent)}
 .orb .t,.orb .d{text-shadow:0 0 6px #000,0 0 3px #000}
@@ -795,7 +794,7 @@ addEventListener('hashchange',route);route();render();
  const rm=matchMedia('(prefers-reduced-motion: reduce)');let raf=0,hc='';
  function draw(t){const c=document.querySelector('.orb canvas');if(!c)return;const w=c.clientWidth;if(!w)return;const d=Math.min(2,devicePixelRatio||1);
   if(c.width!==Math.round(w*d)){c.width=c.height=Math.round(w*d)}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,w);
-  hc=getComputedStyle(c).getPropertyValue('--hi').trim()||'#7ff6ff';const cx=w/2,R=w*.33,rot=t/40000*Math.PI*2+2.2,tl=-.42,ct=Math.cos(tl),st=Math.sin(tl),cr=Math.cos(rot),sr=Math.sin(rot);
+  hc=getComputedStyle(c).getPropertyValue('--hi').trim()||'#7ff6ff';const cx=w/2,R=w*.4,rot=t/40000*Math.PI*2+2.2,tl=-.42,ct=Math.cos(tl),st=Math.sin(tl),cr=Math.cos(rot),sr=Math.sin(rot);
   const pr=([X,Y,Z])=>{const x1=X*cr-Z*sr,z1=X*sr+Z*cr;return[x1,Y*ct-z1*st,Y*st+z1*ct]};
   const g=x.createRadialGradient(cx,cx,R*.2,cx,cx,R*1.25);g.addColorStop(0,'rgba(127,246,255,.05)');g.addColorStop(.8,'rgba(127,246,255,.07)');g.addColorStop(1,'rgba(127,246,255,0)');x.fillStyle=g;x.beginPath();x.arc(cx,cx,R*1.25,0,7);x.fill();
   x.fillStyle=hc;
