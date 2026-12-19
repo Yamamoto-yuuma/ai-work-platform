@@ -7,5 +7,6 @@
     "messagingSenderId": "",
     "appId": ""
   },
-  "ai": false
+  "ai": "gemini",
+  "geminiModel": "gemini-3.6-flash"
 }

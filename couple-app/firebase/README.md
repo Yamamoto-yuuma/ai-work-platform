@@ -8,7 +8,7 @@ claude.ai にログインしなくても使えるように、同じアプリ（`
 | データ | アーティファクトのDB | Firestore（東京リージョン） |
 | ログイン | claude.ai | Googleログイン |
 | 二人で使う | 共有で招待 | 設定 →「招待リンクを作る」 |
-| AI | claude.ai | Cloud Functions `/api/ai` → Claude API（任意） |
+| AI | claude.ai | Gemini（Firebase AI Logic、サーバー不要）。Claude（Cloud Functions経由）にも切り替え可 |
 | 音声入力 | claude.ai | ブラウザの音声認識 |
 | Googleカレンダー | コネクタ | まだ（あとで対応） |
 
@@ -22,9 +22,14 @@ claude.ai にログインしなくても使えるように、同じアプリ（`
 2. GitHub の Secrets に `FIREBASE_SERVICE_ACCOUNT`（デプロイ用サービスアカウントのJSON）を入れる。
 3. このブランチに push すると `.github/workflows/futari-deploy.yml` が `https://<projectId>.web.app` に公開します。
 
-AI を使うとき：Blaze プランにして、Secret Manager に `ANTHROPIC_API_KEY` を作り、GitHub の Variables に `ENABLE_AI=true` を入れます。
-モデルは `claude-opus-5-5`（effort low、拒否時は自動で別モデルに切り替え）。1人1日150回まで。
-安くしたいときは Functions のパラメータ `AI_MODEL` を `claude-haiku-5-5` にします。
+## AI
+`config.json` の `"ai"` で選びます。
+
+- `"gemini"`（標準）：アプリから Firebase AI Logic 経由で Gemini を呼びます。サーバーもAPIキーの管理もいりません。
+  Firebaseコンソールの「AI Logic」→「始める」で **Gemini Developer API** を選んでおくだけです。モデルは `geminiModel` で変えられます。
+  無料枠では、送った内容がGoogleのサービス改善に使われることがあります。気になるときは有料枠にします。
+- `"claude"`：Cloud Functions の `/api/ai` から Claude を呼びます。Blazeプランと Secret Manager の `ANTHROPIC_API_KEY` が必要。1人1日150回まで。
+- `false`：AIなし。チャット登録・レシート読み取り・月の振り返りが使えなくなるだけで、ほかは全部使えます。
 
 ## 手元で試す
 ```

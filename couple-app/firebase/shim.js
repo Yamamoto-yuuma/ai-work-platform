@@ -103,7 +103,27 @@ async function callAI(prompt,json,opts){
  if(!json)return body.text||'';
  if(body.data!==undefined)return body.data;
  throw err('bad_json','読み取れませんでした')}
-function makeAI(){const f=(p,o)=>callAI(p,false,o);f.json=(p,o)=>callAI(p,true,o);f.limits=()=>({images:true});return f}
+// Gemini through Firebase AI Logic: called straight from the app, no server of our own
+const SYS='あなたは二人暮らしのカップルが使う家計・予定・家事のアプリの中のアシスタントです。どちらか一方の味方はしません。指示された形式だけで答えてください。';
+function parseJson(text){const t=String(text).replace(/^```(?:json)?\s*|\s*```$/g,'').trim();try{return JSON.parse(t)}catch(e){}
+ const a=t.search(/[[{]/),b=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));if(a>=0&&b>a){try{return JSON.parse(t.slice(a,b+1))}catch(e){}}return undefined}
+let gem=null;
+function gemModel(json){const F=window.__fbai;if(!F)throw err('failed','AIを読み込めませんでした');
+ gem=gem||F.getAI(F.getApp(),{backend:new F.GoogleAIBackend()});
+ return F.getGenerativeModel(gem,{model:C.geminiModel||'gemini-3.6-flash',systemInstruction:SYS,generationConfig:json?{responseMimeType:'application/json'}:{}})}
+async function callGemini(prompt,json,opts){await ready;
+ const parts=[String(prompt)];
+ for(const im of(opts?.images||[]).slice(0,4))if(im instanceof Blob)parts.push({inlineData:{mimeType:/^image\/(png|gif|webp)$/.test(im.type)?im.type:'image/jpeg',data:await b64(im)}});
+ let text;
+ try{text=(await gemModel(json).generateContent(parts)).response.text()}
+ catch(e){const st=e?.customErrorData?.status;
+  if(st===429)throw err('rate_limited','混み合っています');
+  if(st===401||st===403)throw err('not_granted','AIの設定が終わっていません');
+  if(e?.code)console.warn('futari AI:',e.code,e.message);
+  throw err(/blocked|safety/i.test(e?.message||'')?'refused':'failed','うまくいきませんでした')}
+ if(!json)return text||'';
+ const d=parseJson(text);if(d===undefined)throw err('bad_json','読み取れませんでした');return d}
+function makeAI(){const call=C.ai==='gemini'?callGemini:callAI;const f=(p,o)=>call(p,false,o);f.json=(p,o)=>call(p,true,o);f.limits=()=>({images:true});return f}
 
 function makeDictation(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;
@@ -128,7 +148,7 @@ const downloads={save:async({filename,data})=>{
 const caps={
  db:()=>ready.then(()=>({doc:p=>fs.doc(p),collection:p=>fs.collection(p)})),
  user:()=>ready.then(u=>({id:async()=>u.uid})),
- sample:()=>ready.then(()=>C.ai?makeAI():null),
+ sample:()=>ready.then(()=>C.ai==='gemini'||C.ai==='claude'||C.ai===true?makeAI():null),
  dictation:()=>Promise.resolve(makeDictation()),
  downloads:()=>Promise.resolve(downloads),
  mcp:()=>Promise.resolve(null)};
