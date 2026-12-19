@@ -101,7 +101,7 @@ function inviteCard(){
  for(const c of document.querySelectorAll('.card h3'))if(c.textContent==='二人で使うには'){const ol=c.parentElement.querySelector('ol');
   if(ol)ol.innerHTML='<li>上の「招待リンクを作る」を押して、リンクをパートナーに送る</li><li>パートナーがリンクを開いて、Googleでログインし、呼び名を入れる</li><li>iPhoneはSafariの共有ボタン →「ホーム画面に追加」、Androidはメニュー →「ホーム画面に追加」でアプリのように開けます</li>'}
  const card=document.createElement('div');card.className='card';card.id='fbInv';
- card.innerHTML='<h3>パートナーを招待</h3><p class="sub" style="margin:0 0 10px">リンクを知っている人だけが入れます。パートナーが入ったら「無効にする」を押すと安心です。</p><div class="row" style="gap:8px"><button type="button" class="btn sm" id="fbInvNew">招待リンクを作る</button><button type="button" class="btn sm ghost" id="fbInvOff" hidden>無効にする</button></div><p class="sub" id="fbInvUrl" style="margin:8px 0 0;word-break:break-all"></p><div class="row" style="gap:8px;margin-top:10px"><button type="button" class="btn sm ghost" id="fbOut">ログアウト</button></div>';
+ card.innerHTML='<h3>パートナーを招待</h3><p class="sub" style="margin:0 0 10px">リンクを知っている人だけが入れます。パートナーが入ったら「無効にする」を押すと安心です。</p><div class="row" style="gap:8px"><button type="button" class="btn sm" id="fbInvNew">招待リンクを作る</button><button type="button" class="btn sm ghost" id="fbInvOff" hidden>無効にする</button></div><p class="sub" id="fbInvUrl" style="margin:8px 0 0;word-break:break-all"></p><div class="row" style="gap:8px;margin-top:10px"><button type="button" class="btn sm ghost" id="fbAiTest">AIの接続を確かめる</button><button type="button" class="btn sm ghost" id="fbOut">ログアウト</button></div><p class="sub" id="fbAiRes" style="margin:8px 0 0;word-break:break-all"></p>';
  bk.after(card);
  const $=i=>document.getElementById(i);let cur=null;
  $('fbInvNew').onclick=async()=>{const code=rnd();
@@ -111,6 +111,11 @@ function inviteCard(){
   try{if(navigator.share){await navigator.share({title:'ふたり',text:'二人のアプリに招待します',url});return}}catch(e){if(e?.name==='AbortError')return}
   try{await navigator.clipboard.writeText(url);$('fbInvUrl').textContent=url+'（コピーしました）'}catch(e){}};
  $('fbInvOff').onclick=async()=>{if(!cur)return;try{await fs.doc('invites/'+cur).delete();cur=null;$('fbInvUrl').textContent='招待リンクを無効にしました';$('fbInvOff').hidden=true}catch(e){$('fbInvUrl').textContent='無効にできませんでした'}};
+ $('fbAiTest').onclick=async()=>{const r=$('fbAiRes');
+  if(!(C.ai==='gemini'||C.ai==='claude')){r.textContent='AIはオフの設定です';return}
+  r.textContent='確かめています…';lastAIError=null;
+  try{const t=await makeAI()('「OK」とだけ返してください');r.textContent='つながっています（'+(C.ai==='gemini'?C.geminiModel:'Claude')+'）：'+String(t).slice(0,40)}
+  catch(e){const x=lastAIError||e;r.textContent='つながりませんでした：'+[x?.customErrorData?.status,x?.code,String(x?.message||'').slice(0,160)].filter(Boolean).join(' / ')}};
  $('fbOut').onclick=()=>{if(confirm('ログアウトしますか？'))signOut()}}
 ready.then(()=>{if(document.readyState==='loading')addEventListener('DOMContentLoaded',inviteCard,{once:true});else inviteCard()});
 
@@ -131,7 +136,7 @@ async function callAI(prompt,json,opts){
 const SYS='あなたは二人暮らしのカップルが使う家計・予定・家事のアプリの中のアシスタントです。どちらか一方の味方はしません。指示された形式だけで答えてください。';
 function parseJson(text){const t=String(text).replace(/^```(?:json)?\s*|\s*```$/g,'').trim();try{return JSON.parse(t)}catch(e){}
  const a=t.search(/[[{]/),b=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));if(a>=0&&b>a){try{return JSON.parse(t.slice(a,b+1))}catch(e){}}return undefined}
-let gem=null;
+let gem=null,lastAIError=null;
 function gemModel(json){const F=window.__fbai;if(!F)throw err('failed','AIを読み込めませんでした');
  gem=gem||F.getAI(F.getApp(),{backend:new F.GoogleAIBackend()});
  return F.getGenerativeModel(gem,{model:C.geminiModel||'gemini-3.6-flash',systemInstruction:SYS,generationConfig:json?{responseMimeType:'application/json'}:{}})}
@@ -140,7 +145,7 @@ async function callGemini(prompt,json,opts){await ready;
  for(const im of(opts?.images||[]).slice(0,4))if(im instanceof Blob)parts.push({inlineData:{mimeType:/^image\/(png|gif|webp)$/.test(im.type)?im.type:'image/jpeg',data:await b64(im)}});
  let text;
  try{text=(await gemModel(json).generateContent(parts)).response.text()}
- catch(e){const st=e?.customErrorData?.status;
+ catch(e){lastAIError=e;const st=e?.customErrorData?.status;
   if(st===429)throw err('rate_limited','混み合っています');
   if(st===401||st===403)throw err('not_granted','AIの設定が終わっていません');
   if(e?.code)console.warn('futari AI:',e.code,e.message);
