@@ -48,6 +48,12 @@ section[data-v]{display:none}section[data-v].on{display:grid;gap:12px}
 #dialNodes a svg{width:19px;height:19px}
 #dialNodes a::before{content:"";position:absolute;inset:8px;border-radius:50%;border:1px solid var(--line);background:#000;transition:inset .3s,border-color .3s,box-shadow .3s}
 #dialNodes a svg{position:relative}
+/* a gentle float, each node on its own beat; uses translate so the dial's own transform is untouched */
+#dialNodes a{animation:bob 3.6s ease-in-out infinite}
+#dialNodes a[data-i="1"]{animation-delay:-.9s}#dialNodes a[data-i="2"]{animation-delay:-1.8s}#dialNodes a[data-i="3"]{animation-delay:-2.7s}
+#dialNodes a[aria-current=page]{animation-duration:4.4s}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -3px}}
+@media (prefers-reduced-motion:reduce){#dialNodes a{animation:none}}
 #dialNodes a[aria-current=page]{color:var(--hi)}
 #dialNodes a[aria-current=page]::before{inset:0;border-color:var(--hi);background:radial-gradient(circle,rgba(127,246,255,.18),#000 70%);box-shadow:0 0 18px rgba(127,246,255,.45),inset 0 0 10px rgba(127,246,255,.25)}
 .dial-lbl{position:absolute;left:50%;top:58px;transform:translateX(-50%);display:grid;grid-template-columns:auto auto auto;align-items:center;justify-items:center;column-gap:10px;pointer-events:none;white-space:nowrap}
@@ -476,7 +482,7 @@ section[data-v=chat].on{display:flex;flex-direction:column;gap:10px;min-height:c
   <a href="#tasks" data-i="2" aria-label="タスク"><svg><use href="#i-list"/></svg></a>
   <a href="#cal" data-i="3" aria-label="カレンダー"><svg><use href="#i-cal"/></svg></a>
  </div>
- <div class="dial-lbl" aria-hidden="true"><i class="chev l">‹</i><b id="dialName">ホーム</b><i class="chev r">›</i></div>
+ <div class="dial-lbl" aria-hidden="true"><b id="dialName">ホーム</b></div>
 </nav>
 <button class="fab" id="fab" aria-label="追加"><svg><use href="#i-plus"/></svg></button>
 
