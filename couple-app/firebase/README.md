@@ -25,8 +25,9 @@ claude.ai にログインしなくても使えるように、同じアプリ（`
 ## AI
 `config.json` の `"ai"` で選びます。
 
-- `"gemini"`（標準）：アプリから Firebase AI Logic 経由で Gemini を呼びます。サーバーもAPIキーの管理もいりません。
-  Firebaseコンソールの「AI Logic」→「始める」で **Gemini Developer API** を選んでおくだけです。モデルは `geminiModel` で変えられます。
+- `"gemini"`（標準）：GitHub シークレット `GEMINI_API_KEY`（Google AI Studio で作った鍵）があれば、アプリから Gemini API を直接呼びます。
+  鍵がなければ Firebase AI Logic 経由になりますが、このプロジェクトでは App Check 必須のため動きません。モデルは `geminiModel`（見つからなければ自動で次の候補）。
+  鍵はアプリに埋め込まれるので、Sparkプラン（支払いなし）のまま使うこと。
   無料枠では、送った内容がGoogleのサービス改善に使われることがあります。気になるときは有料枠にします。
 - `"claude"`：Cloud Functions の `/api/ai` から Claude を呼びます。Blazeプランと Secret Manager の `ANTHROPIC_API_KEY` が必要。1人1日150回まで。
 - `false`：AIなし。チャット登録・レシート読み取り・月の振り返りが使えなくなるだけで、ほかは全部使えます。

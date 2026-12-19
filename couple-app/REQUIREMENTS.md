@@ -155,3 +155,4 @@ AIがしないこと：どちらが正しいかの判定、相手の気持ちや
 | 2026-12-19 | Googleカレンダーへの反映先を個人アカウントのコネクタに変更。切り替え時は個人のメインカレンダーに新しく作り直し、仕事用カレンダーに作った予定は消さずに残す。個人のコネクタがない人（優衣など）は自分の通常のGoogleカレンダーを使う | 有真の要望 |
 | 2026-12-19 | claude.ai にログインしなくても使えるよう、Firebase版を用意（`firebase/`）。Googleログイン、招待リンクで二人だけ、Firestoreに保存、自分だけのデータは相手も読めないルール、AIはCloud Functions経由（任意・1日150回まで）。Googleカレンダー連携はあとで。 |
 | 2026-12-19 | Firebase版のAIは Gemini（Firebase AI Logic、無料枠から）を標準に。サーバー不要。Claude経由も設定で選べる形で残す。 |
+| 2026-12-19 | Firebase版を https://futari-9dcd1.web.app に公開。AIは Firebase AI Logic が App Check 必須で使えなかったため、Google AI Studio の Gemini APIキー（GitHub シークレット `GEMINI_API_KEY`、公開時に埋め込み）で直接呼ぶ方式に。無料枠・Sparkプランのため料金は発生しない。ログインはポップアップ方式（ホーム画面アプリはページ移動方式）、招待コードはパートナーが入るまでURLに残す。 |
