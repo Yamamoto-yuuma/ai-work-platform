@@ -181,6 +181,39 @@ section[data-v=money].me .mflip .r1{transform:translateX(5px)}section[data-v=mon
 .cbar{display:flex;height:10px;gap:2px;overflow:hidden}.cbar i{display:block;height:100%;background:var(--pc);box-shadow:0 0 8px var(--pc);min-width:3px}
 .cleg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:12.5px}.cleg span{display:flex;align-items:center;gap:6px;color:var(--mute)}.cleg i{width:7px;height:7px;border-radius:50%;background:var(--pc)}.cleg b{font-weight:500;color:var(--ink);font-family:"Chakra Petch","Noto Sans JP",sans-serif}
 .cleg .ov{color:var(--over)}
+.ttabs{position:relative;display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line)}
+.ttabs button{border:0;background:transparent;color:var(--mute);min-height:48px;display:flex;align-items:center;justify-content:center;gap:7px;font:inherit;font-size:14px;cursor:pointer;transition:color .25s}
+.ttabs button b{font-family:"Chakra Petch","Noto Sans JP",sans-serif;font-weight:500;font-size:12px;min-width:20px;height:20px;padding:0 6px;border-radius:99px;border:1px solid var(--line);display:grid;place-items:center;transition:all .25s}
+.ttabs button[aria-pressed=true]{color:var(--hi)}.ttabs button[aria-pressed=true] b{background:var(--hi);color:var(--onhi);border-color:var(--hi);box-shadow:0 0 10px rgba(127,246,255,.5)}
+.tink{position:absolute;left:0;bottom:-1px;width:calc(100%/3);height:2px;background:var(--hi);box-shadow:0 0 10px var(--hi);transform:translateX(calc(var(--ix)*100%));transition:transform .35s cubic-bezier(.3,.9,.3,1)}
+.cmd{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surf);padding:6px 6px 6px 12px;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)}
+.cmd:focus-within{border-color:var(--hi);box-shadow:inset 0 0 0 1px rgba(127,246,255,.25)}
+.cmd input{flex:1;min-width:0;background:transparent;border:0;padding:8px 2px;outline:0}.cmdi{width:18px;height:18px;color:var(--hi);flex:none;opacity:.8}
+.tdash{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tdash div{border:1px solid var(--line);background:var(--surf);padding:10px 12px;display:grid;gap:2px;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
+.tdash b{font-family:"Chakra Petch","Noto Sans JP",sans-serif;font-weight:500;font-size:26px;line-height:1.1}.tdash span{font-size:11.5px;color:var(--mute)}
+.tdash .late b{color:var(--over);text-shadow:0 0 12px rgba(255,107,122,.5)}.tdash .now b{color:var(--hi);text-shadow:0 0 12px rgba(127,246,255,.45)}.tdash .zero b{color:var(--mute);text-shadow:none}
+.tfil{display:flex;gap:6px;overflow-x:auto}.tfil button{flex:none;border:1px solid var(--line);background:transparent;color:var(--mute);border-radius:99px;padding:6px 14px;min-height:34px;font:inherit;font-size:12.5px;display:flex;align-items:center;gap:6px;cursor:pointer}
+.tfil button i{width:8px;height:8px;border-radius:50%;background:var(--pc)}.tfil button[aria-pressed=true]{border-color:var(--pc,var(--hi));color:var(--ink);background:color-mix(in srgb,var(--pc,var(--hi)) 14%,transparent)}
+.tlist{display:grid;gap:8px}
+.tgrp{display:flex;align-items:center;gap:8px;font-size:11.5px;letter-spacing:.12em;color:var(--mute);margin:8px 2px 0}.tgrp::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.tgrp.late{color:var(--over)}.tgrp.today{color:var(--hi)}
+.trow{position:relative;display:flex;align-items:center;gap:12px;padding:12px 10px 12px 16px;background:var(--surf);border:1px solid var(--line);overflow:hidden;transition:transform .35s,opacity .35s,max-height .35s .2s,padding .35s .2s,margin .35s .2s;max-height:120px}
+.trow::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--pc);box-shadow:0 0 10px var(--pc)}
+.trow.late{border-color:rgba(255,107,122,.4)}
+.trow .main{flex:1;min-width:0;display:grid;gap:5px}.trow .ttl{font-size:15px;position:relative;width:fit-content;max-width:100%}
+.trow .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.av{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--ink)}.av i{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--pc);color:var(--pc);display:grid;place-items:center;font-style:normal;font-size:10.5px;font-weight:700}
+.due{font-size:11.5px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mute);font-family:"Chakra Petch","Noto Sans JP",sans-serif}
+.due.late{border-color:var(--over);color:var(--over)}.due.today{border-color:var(--hi);color:var(--hi)}.due.soon{color:var(--ink)}
+.rep{width:14px;height:14px;color:var(--mute)}
+.trow .chk{width:30px;height:30px;border-color:var(--pc);transition:all .2s}
+.trow.fin .chk{background:var(--pc);color:#000;box-shadow:0 0 16px var(--pc)}
+.trow.fin .ttl::after{content:"";position:absolute;left:0;top:50%;height:1.5px;width:100%;background:var(--pc);transform-origin:left;animation:strike .3s ease-out}
+@keyframes strike{from{transform:scaleX(0)}}
+.trow.fin{opacity:0;transform:translateX(30px);max-height:0;padding-top:0;padding-bottom:0;margin-top:-8px;transition-delay:.35s,.35s,.55s,.55s,.55s}
+.bal{display:flex;height:10px;gap:3px;margin:12px 0 8px}.bal i{background:var(--pc);box-shadow:0 0 8px var(--pc);min-width:4px;transition:flex .5s}
+.balk{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mute)}.balk b{color:var(--ink);font-family:"Chakra Petch","Noto Sans JP",sans-serif;font-weight:500;font-size:15px;margin-inline-start:4px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11.5px;color:var(--mute);margin-top:12px;justify-content:center}
 .legend span{display:flex;align-items:center;gap:5px}.legend i{width:8px;height:8px;border-radius:50%;background:var(--pc);box-shadow:0 0 5px var(--pc)}.legend i.q{border-radius:1px;width:7px;height:7px;box-shadow:none}
 .hol{margin-left:10px;font-size:12px;color:#ff7a8a;border:1px solid rgba(255,122,138,.5);border-radius:6px;padding:1px 7px;vertical-align:2px}
@@ -239,6 +272,9 @@ section[data-v=chat].on.enter{animation:chatIn .7s cubic-bezier(.2,.8,.2,1)}
 @keyframes chatIn{from{opacity:0;transform:scale(1.15);filter:blur(10px)}}
 #inner{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0;transition:opacity .8s}
 body[data-v=chat] #inner{opacity:1}
+.cgrab{width:38px;height:4px;border-radius:9px;background:var(--line);margin:-4px auto -2px;flex:none}
+#swipeHome{position:fixed;left:50%;top:22%;width:64px;height:64px;margin-left:-32px;border-radius:50%;border:1.5px solid var(--hi);display:grid;place-items:center;color:var(--hi);opacity:0;pointer-events:none;z-index:30;transform:scale(.6);box-shadow:0 0 0 0 rgba(127,246,255,.4)}
+#swipeHome svg{width:26px;height:26px}#swipeHome.go{background:var(--hi);color:var(--onhi);box-shadow:0 0 28px rgba(127,246,255,.6)}
 .chead{display:flex;align-items:center;gap:10px}.chead .sub{font-size:12px}
 @media (prefers-reduced-motion:reduce){.ask,.ask::after,.caret{animation:none}}
 section[data-v=chat].on{display:flex;flex-direction:column;gap:10px;min-height:calc(100dvh - 180px)}
@@ -290,6 +326,7 @@ section[data-v=chat].on{display:flex;flex-direction:column;gap:10px;min-height:c
  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></symbol>
+ <symbol id="i-rep" viewBox="0 0 24 24"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 014-4h12M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 01-4 4H4"/></symbol>
  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
  <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></symbol>
 </svg>
@@ -322,6 +359,7 @@ section[data-v=chat].on{display:flex;flex-direction:column;gap:10px;min-height:c
 
 <!-- CHAT -->
 <section data-v="chat">
+ <div class="cgrab" aria-hidden="true"></div>
  <div class="chead"><span class="aiic"><svg class="mg"><use href="#i-globe"/></svg></span><span class="sub">どちらの味方もしません。決めるのは二人です</span><span class="sp"></span><a class="ib" href="#home" aria-label="地球儀から出る"><svg><use href="#i-x"/></svg></a></div>
  <div class="msgs" id="chatLog" aria-live="polite"></div>
  <div class="hints" id="hints"></div>
@@ -358,18 +396,20 @@ section[data-v=chat].on{display:flex;flex-direction:column;gap:10px;min-height:c
 
 <!-- TASKS -->
 <section data-v="tasks">
- <div class="seg" id="tSeg"><button type="button" data-v="shop" aria-pressed="true">買い物</button><button type="button" data-v="todo" aria-pressed="false">タスク</button><button type="button" data-v="idea" aria-pressed="false">行きたい</button></div>
+ <div class="ttabs" id="tSeg" style="--ix:0"><button type="button" data-v="shop" aria-pressed="true"><span>買い物</span><b id="nShop">0</b></button><button type="button" data-v="todo" aria-pressed="false"><span>タスク</span><b id="nTodo">0</b></button><button type="button" data-v="idea" aria-pressed="false"><span>行きたい</span><b id="nIdea">0</b></button><i class="tink" aria-hidden="true"></i></div>
  <div id="shopPane" style="display:grid;gap:14px">
-  <form class="card row" id="shopForm" style="padding:8px 8px 8px 12px"><input id="shopIn" placeholder="買うものを追加（例：牛乳 卵とパン）" style="background:transparent;padding:8px 4px"><button class="btn sm">追加</button></form>
+  <form class="cmd" id="shopForm"><svg class="cmdi"><use href="#i-cart"/></svg><input id="shopIn" placeholder="買うものを追加（例：牛乳 卵とパン）"><button class="btn sm">追加</button></form>
   <div class="card"><div class="list" id="shopList"></div></div>
  </div>
  <div id="todoPane" hidden style="display:grid;gap:14px">
-  <button class="btn w" data-open="task">＋ タスクを追加</button>
-  <div class="card"><div class="list" id="taskList"></div></div>
-  <div class="card"><h3>今月やったこと</h3><div class="list" id="taskStats"></div></div>
+  <div class="tdash" id="tDash"></div>
+  <form class="cmd" id="taskQuick"><svg class="cmdi"><use href="#i-plus"/></svg><input id="tqIn" maxlength="60" placeholder="例：ゴミ出し 明日 優衣"><button type="button" class="ib" data-open="task" aria-label="くわしく追加"><svg><use href="#i-list"/></svg></button><button class="btn sm">追加</button></form>
+  <div class="tfil" id="tFil"></div>
+  <div class="tlist" id="taskList"></div>
+  <div class="card"><h3>今月やったこと</h3><div id="taskStats"></div></div>
  </div>
  <div id="ideaPane" hidden style="display:grid;gap:14px">
-  <form class="card row" id="ideaForm" style="padding:8px 8px 8px 12px"><input id="ideaIn" maxlength="60" placeholder="行きたい場所・やりたいこと" style="background:transparent;padding:8px 4px"><button class="btn sm">追加</button></form>
+  <form class="cmd" id="ideaForm"><svg class="cmdi"><use href="#i-pin"/></svg><input id="ideaIn" maxlength="60" placeholder="行きたい場所・やりたいこと"><button class="btn sm">追加</button></form>
   <div class="card"><div class="list" id="ideaList"></div></div>
   <div class="card"><h3>行った・やった</h3><div class="list" id="ideaDone"></div></div>
  </div>
@@ -565,6 +605,7 @@ section[data-v=chat].on{display:flex;flex-direction:column;gap:10px;min-height:c
 </dialog>
 
 <div class="toast" id="toast" role="status"></div>
+<div id="swipeHome" aria-hidden="true"><svg><use href="#i-globe"/></svg></div>
 
 <script>
 {
@@ -879,19 +920,33 @@ function fillMore(k){moreKind=k;const d=moneyData(),sh=$('shMore');sh.classList.
  else{const bal=settle();$('moreT').textContent='立替の精算';$('moreAdd').hidden=true;$('moreBig').textContent=partner()?settleTxt(bal):'—';$('moreSub').textContent='';$('settleBtn').hidden=!partner()||Math.abs(bal)<1;
   const sl=Object.values(S.settle).sort((a,b2)=>(b2.at||0)-(a.at||0));
   $('moreList').innerHTML=sl.length?sl.slice(0,20).map(x=>`<div class="it">${ico('hand')}<div class="main"><span class="ttl">${esc(nm(x.from))} → ${esc(nm(x.to))}　${yen(x.amt)}</span><span class="sub">${esc(md(x.date))}・${x.n}件をまとめて精算</span></div></div>`).join(''):'<div class="empty">—</div>'}}
+let tFil='all';
+const initial=w=>w==='both'?'二':String(nm(w)||'?').slice(0,1);
+function dueInfo(d){if(!d)return null;const n=daysTo(d);
+ if(n<0)return{c:'late',t:`${-n}日遅れ`,g:'late'};if(n===0)return{c:'today',t:'今日',g:'today'};if(n===1)return{c:'soon',t:'明日',g:'soon'};
+ if(n<7)return{c:'soon',t:`あと${n}日`,g:'week'};return{c:'',t:md(d),g:'later'}}
 function renderTasks(){
  const shop=openTasks('shop').sort((a,b)=>(a.at||0)-(b.at||0));
  $('shopList').innerHTML=shop.length?shop.map(t=>`<div class="it" data-id="${esc(t.id)}"><button class="chk" data-buy aria-label="買った"><svg><use href="#i-check"/></svg></button><div class="main"><span class="ttl">${esc(t.title)}</span><span class="sub">${esc(nm(t.by))}が追加</span></div><button class="ib" data-tdel aria-label="削除"><svg style="width:18px;height:18px;color:var(--mute)"><use href="#i-x"/></svg></button></div>`).join(''):'<div class="empty">買うものはありません</div>';
- const todo=openTasks('todo').sort((a,b)=>(a.due||'9')<(b.due||'9')?-1:1);
- $('taskList').innerHTML=todo.length?todo.map(t=>{const late=t.due&&daysTo(t.due)<0,c=colOf(t.who);
-  return`<div class="it" data-id="${esc(t.id)}"><button class="chk" data-done aria-label="完了"><svg><use href="#i-check"/></svg></button><div class="main"><span class="ttl">${esc(t.title)}</span><span class="sub"><span class="who" style="--pc:${c}">担当：${esc(nm(t.who))}</span>${t.due?`・<span style="${late?'color:var(--over);font-weight:500':''}">${esc(md(t.due))}まで</span>`:''}${t.rep&&t.rep!=='none'?`・${t.rep==='weekly'?'毎週':'毎月'}`:''}</span></div><button class="ib" data-tdel aria-label="削除"><svg style="width:18px;height:18px;color:var(--mute)"><use href="#i-x"/></svg></button></div>`}).join(''):'<div class="empty">タスクはありません</div>';
+ const all=openTasks('todo'),p=partner();
+ const fils=[['all','すべて',''],[me,nm(me),colOf(me)],...(p?[[p,nm(p),colOf(p)]]:[]),['both','二人で',BOTHCOL]];
+ if(!fils.some(f=>f[0]===tFil))tFil='all';
+ $('tFil').innerHTML=fils.map(([v,l,c])=>`<button type="button" data-f="${esc(v)}" aria-pressed="${v===tFil}" ${c?`style="--pc:${c}"`:''}>${c?'<i></i>':''}${esc(l)}<span style="opacity:.6">${v==='all'?all.length:all.filter(t=>who2(t.who)===who2(v)||t.who===v).length}</span></button>`).join('');
+ const todo=all.filter(t=>tFil==='all'||t.who===tFil||(tFil==='both'&&who2(t.who)==='both')).sort((a,b)=>(a.due||'9')<(b.due||'9')?-1:(a.due||'9')>(b.due||'9')?1:(a.at||0)-(b.at||0));
+ const late=all.filter(t=>t.due&&daysTo(t.due)<0).length,tod=all.filter(t=>t.due&&daysTo(t.due)===0).length;
+ $('tDash').innerHTML=`<div class="${late?'late':'zero'}"><b>${late}</b><span>遅れ</span></div><div class="${tod?'now':'zero'}"><b>${tod}</b><span>今日まで</span></div><div><b>${all.length-late-tod}</b><span>これから</span></div>`;
+ const GN={late:'遅れている',today:'今日',soon:'明日',week:'今週',later:'あとで',none:'期限なし'};let h='',lg='';
+ for(const t of todo){const d=dueInfo(t.due),g=d?d.g:'none',c=colOf(t.who);if(g!==lg){lg=g;h+=`<div class="tgrp ${g}">${GN[g]}</div>`}
+  h+=`<div class="it trow ${g==='late'?'late':''}" data-id="${esc(t.id)}" style="--pc:${c}"><button class="chk" data-done aria-label="完了"><svg><use href="#i-check"/></svg></button><div class="main"><span class="ttl">${esc(t.title)}</span><span class="meta"><span class="av"><i>${esc(initial(t.who))}</i>${esc(nm(t.who))}</span>${d?`<span class="due ${d.c}">${esc(d.t)}</span>`:''}${t.rep&&t.rep!=='none'?`<svg class="rep" aria-label="${t.rep==='weekly'?'毎週':'毎月'}"><use href="#i-rep"/></svg><span class="sub" style="font-size:11.5px">${t.rep==='weekly'?'毎週':'毎月'}</span>`:''}</span></div><button class="ib" data-tdel aria-label="削除"><svg style="width:18px;height:18px;color:var(--mute)"><use href="#i-x"/></svg></button></div>`}
+ $('taskList').innerHTML=h||`<div class="card"><div class="empty">${all.length?'この人のタスクはありません':'タスクはありません'}</div></div>`;
  const ideas=Object.entries(S.ideas).sort((a,b)=>(b[1].at||0)-(a[1].at||0)),row=([id,x],done)=>`<div class="it" data-idea="${esc(id)}"><button class="chk ${done?'on':''}" data-ido aria-label="${done?'まだ':'行った'}"><svg><use href="#i-check"/></svg></button><div class="main"><span class="ttl">${esc(x.title)}</span><span class="sub">${esc(nm(x.by))}が追加${done&&x.doneAt?'・'+esc(md(ymd(new Date(x.doneAt)))):''}</span></div><button class="ib" data-idel aria-label="削除"><svg style="width:18px;height:18px;color:var(--mute)"><use href="#i-x"/></svg></button></div>`;
  $('ideaList').innerHTML=ideas.filter(([,x])=>!x.done).map(x=>row(x,0)).join('')||'<div class="empty">—</div>';
  $('ideaDone').innerHTML=ideas.filter(([,x])=>x.done).slice(0,20).map(x=>row(x,1)).join('')||'<div class="empty">—</div>';
+ $('nShop').textContent=shop.length;$('nTodo').textContent=all.length;$('nIdea').textContent=ideas.filter(([,x])=>!x.done).length;
  const m=today().slice(0,7),cnt={};
  for(const t of Object.values(S.tasks))if(t.status==='done'&&t.doneBy&&ymd(new Date(t.doneAt||0)).startsWith(m))cnt[t.doneBy]=(cnt[t.doneBy]||0)+1;
- const max=Math.max(1,...Object.values(cnt));
- $('taskStats').innerHTML=Object.keys(S.members).map(i=>`<div class="it" style="display:grid;gap:6px;min-height:0;padding:10px 0"><div class="row"><span class="ttl sp">${esc(nm(i))}</span><span class="amt">${cnt[i]||0}件</span></div><div class="bar2"><i style="width:${(cnt[i]||0)/max*100}%"></i></div></div>`).join('')||'<div class="empty">まだ記録がありません</div>';
+ const mem=Object.keys(S.members),tot=mem.reduce((a,i)=>a+(cnt[i]||0),0);
+ $('taskStats').innerHTML=mem.length?`<div class="bal">${tot?mem.map(i=>`<i style="--pc:${colOf(i)};flex:${cnt[i]||0}"></i>`).join(''):'<i style="--pc:var(--line);flex:1;box-shadow:none"></i>'}</div><div class="balk">${mem.map(i=>`<span>${esc(nm(i))}<b>${cnt[i]||0}件</b></span>`).join('')}</div>`:'<div class="empty">まだ記録がありません</div>';
 }
 function addIdea(t){t=String(t||'').trim().slice(0,60);if(!t)return false;put('ideas',uid(),{title:t,by:me,at:Date.now(),done:false});return true}
 $('ideaForm').addEventListener('submit',e=>{e.preventDefault();if(addIdea($('ideaIn').value)){$('ideaIn').value='';vib()}});
@@ -1112,7 +1167,7 @@ $('settleBtn').onclick=async()=>{const bal=settle(),p=partner();if(!p||Math.abs(
  await put('settle',uid(),{date:today(),amt:Math.round(Math.abs(bal)),from:bal>0?p:me,to:bal>0?me:p,n:ids.length,by:me,at:Date.now()});toast('精算を記録しました')};
 
 // ---------- UI: tasks ----------
-const setTab=v=>{setSeg($('tSeg'),v);$('shopPane').hidden=v!=='shop';$('todoPane').hidden=v!=='todo';$('ideaPane').hidden=v!=='idea'};
+const setTab=v=>{setSeg($('tSeg'),v);$('tSeg').style.setProperty('--ix',['shop','todo','idea'].indexOf(v));$('shopPane').hidden=v!=='shop';$('todoPane').hidden=v!=='todo';$('ideaPane').hidden=v!=='idea'};
 seg($('tSeg'),setTab);
 // split what to buy: spaces, punctuation and line breaks right away; joined words like 「卵とパン」 are split by the AI when it is available
 const splitLocal=t=>t.split(/[\s　、,，。・\/／;；]+|(?:\s*(?:and|&|＆|＋|\+)\s*)/).map(x=>x.trim()).filter(Boolean);
@@ -1125,9 +1180,17 @@ $('shopForm').addEventListener('submit',async e=>{e.preventDefault();const v=$('
  const n=addShop(await splitShop(v));if(n)toast(`${n}件 追加しました`)});
 document.querySelector('[data-v=tasks]').addEventListener('click',e=>{const row=e.target.closest('[data-id]');if(!row)return;const id=row.dataset.id,t=S.tasks[id];if(!t)return;
  if(e.target.closest('[data-tdel]'))del('tasks',id);
- else if(e.target.closest('[data-done]')){done(id);toast('完了しました')}
+ else if(e.target.closest('[data-done]')){if(row.classList.contains('fin'))return;vib();if(RM.matches){done(id);toast('完了しました');return}row.classList.add('fin');setTimeout(()=>{done(id);toast('完了しました')},650)}
  else if(e.target.closest('[data-buy]')){buying=id;buyCat='日用品';$('buyT').textContent=`「${t.title}」を買った`;$('buyAmt').value='';
   chips($('buyCat'),[['日用品','日用品'],['食費','食費'],['その他','その他']],buyCat,v=>buyCat=v);openSheet('shBuy')}});
+$('tFil').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;tFil=b.dataset.f;renderTasks()});
+// quick add: 「ゴミ出し 明日 優衣」 picks up 今日/明日/あさって and a name
+function quickTask(text){let t=' '+String(text||'').trim()+' ',due='',who=me;const p=partner();
+ const D=[['今日',0],['明日',1],['あした',1],['あさって',2],['明後日',2]];for(const[w,n]of D)if(t.includes(w)){due=addDays(today(),n);t=t.replace(w,' ');break}
+ if(/二人で|ふたりで/.test(t)){who='both';t=t.replace(/二人で|ふたりで/,' ')}
+ else for(const i of [me,p].filter(Boolean)){const n=nm(i);if(n&&t.includes(n)){who=i;t=t.replace(new RegExp(n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?:が|に|担当)?'),' ');break}}
+ const title=t.replace(/\s+/g,' ').trim();if(!title)return false;addTask({title,who,due,rep:'none'});return{title,who,due}}
+$('taskQuick').addEventListener('submit',e=>{e.preventDefault();const r=quickTask($('tqIn').value);if(!r)return;$('tqIn').value='';vib();toast(`追加しました・担当 ${nm(r.who)}${r.due?'・'+md(r.due)+'まで':''}`)});
 $('hAlerts').addEventListener('click',e=>{const th=e.target.closest('[data-thank]');if(th){const id=th.dataset.thank;if(S.tasks[id]){put('tasks',id,{...S.tasks[id],thanks:true});toast('ありがとうを伝えました')}return}
  const g=e.target.closest('[data-go]');if(g)location.hash=g.dataset.go});
 
@@ -1387,6 +1450,21 @@ addEventListener('click',e=>{if(blockClick){e.preventDefault();e.stopPropagation
 })();
 
 
+// ---------- swipe out of the chat: right, or down from the top, takes you home ----------
+(()=>{const sec=document.querySelector('section[data-v=chat]'),hint=$('swipeHome');let st=null;
+ const reset=(anim)=>{sec.style.transition=anim?'transform .25s,opacity .25s':'';sec.style.transform='';sec.style.opacity='';hint.style.opacity=0;hint.style.transform='';hint.classList.remove('go')};
+ sec.addEventListener('touchstart',e=>{if(e.touches.length!==1||e.target.closest('textarea,input,.hints,button,a,select'))return;
+  const t=e.touches[0];st={x:t.clientX,y:t.clientY,top:scrollY<=2,dir:null,p:0}},{passive:true});
+ sec.addEventListener('touchmove',e=>{if(!st)return;const t=e.touches[0],dx=t.clientX-st.x,dy=t.clientY-st.y;
+  if(!st.dir){if(Math.hypot(dx,dy)<12)return;st.dir=dx>0&&Math.abs(dx)>Math.abs(dy)*1.3?'x':dy>0&&st.top&&Math.abs(dy)>Math.abs(dx)*1.3?'y':'no';if(st.dir==='no'){st=null;return}}
+  const d=Math.max(0,st.dir==='x'?dx:dy);st.p=Math.min(1,d/(st.dir==='x'?innerWidth*.35:180));
+  if(e.cancelable)e.preventDefault();
+  sec.style.transition='';sec.style.transform=st.dir==='x'?`translateX(${d*.6}px) scale(${1-st.p*.08})`:`translateY(${d*.5}px) scale(${1-st.p*.08})`;sec.style.opacity=1-st.p*.45;
+  hint.style.opacity=Math.min(1,st.p*1.4);hint.style.transform=`scale(${.6+st.p*.4})`;hint.classList.toggle('go',st.p>=1)},{passive:false});
+ const end=()=>{if(!st)return;const go=st.p>=1;st=null;if(go){vib();reset(false);location.hash='home'}else reset(true)};
+ sec.addEventListener('touchend',end);sec.addEventListener('touchcancel',()=>{st=null;reset(true)});
+})();
+
 // ---------- surface out of the globe (chat -> home) ----------
 function surface(){const orb=document.querySelector('section[data-v=home] .orb');const r=orb?.getBoundingClientRect();
  const cx=r?r.left+r.width/2:innerWidth/2,cy=r?r.top+r.height/2:innerHeight*.3,R0=r?r.width*.5:120;
@@ -1432,8 +1510,8 @@ addEventListener('hashchange',route);route();render();
  const sec=v=>document.querySelector(`section[data-v=${v}]`);
  const LEAF={home:'.tiles .lbl,.tiles .sub,.card h3,.card .ttl,.card .sub,.card .empty',
   money:'.mtop b,.mface .lbl,#mSub1,#mSub2,.mt .lbl,.mt .sub,.card h3,.cleg span,.day,.it .ttl,.it .sub,.empty',
-  tasks:'h3,.day,.it .ttl,.it .sub,.empty,.lbl',cal:'#cMonth,h3,.day,.it .ttl,.it .sub,.empty,.lbl'};
- const NUM={home:'.tile b',money:'#mOut,.mt b,.cleg b,.it .amt',tasks:'.tile b',cal:''};
+  tasks:'h3,.day,.it .ttl,.it .sub,.empty,.lbl,.tgrp,.tdash span,.due',cal:'#cMonth,h3,.day,.it .ttl,.it .sub,.empty,.lbl'};
+ const NUM={home:'.tile b',money:'#mOut,.mt b,.cleg b,.it .amt',tasks:'.tdash b,.ttabs b,.balk b',cal:''};
  const cur=()=>document.body.dataset.v;
  const leaves=(v=cur())=>LEAF[v]?[...sec(v).querySelectorAll(LEAF[v])].filter(e=>!e.children.length&&e.textContent.trim()&&e.offsetParent):[];
  const nums=(v=cur())=>NUM[v]?[...sec(v).querySelectorAll(NUM[v])].filter(e=>e.offsetParent):[];
