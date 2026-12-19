@@ -52,6 +52,7 @@ jobs:
       - name: Deploy
         if: steps.ready.outputs.go == 'true'
         run: |
+          echo "Deploying as: $(node -p 'require(process.env.GOOGLE_APPLICATION_CREDENTIALS).client_email')"
           ONLY="hosting,firestore:rules"
           if [ "${{ steps.ready.outputs.claude }}" = "true" ]; then ONLY="$ONLY,functions"; fi
           npx --yes firebase-tools@16 deploy --only "$ONLY" --project "${{ steps.ready.outputs.project }}" --non-interactive --force
