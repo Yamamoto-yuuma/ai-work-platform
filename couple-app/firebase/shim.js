@@ -47,6 +47,9 @@ const why=e=>{const c=e?.code||'';return c==='auth/popup-closed-by-user'||c==='a
  'ログインできませんでした。（'+(c||'不明なエラー')+'）'};
 // Popup first: it keeps the session in this tab (also in a home-screen app). Redirect only if popups can't open.
 const signIn=async()=>{const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+ // a home-screen app can't get a popup's result back on iPhone, so it goes through the page instead
+ const standalone=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+ if(standalone){try{await auth.signInWithRedirect(p);return}catch(e){loginGate(why(e));return}}
  try{await auth.signInWithPopup(p)}
  catch(e){
   if(e?.code==='auth/popup-blocked'||e?.code==='auth/operation-not-supported-in-this-environment'){
