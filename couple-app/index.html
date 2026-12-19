@@ -715,7 +715,8 @@ async function del(path,id){if(!db)return;const src=path===priv()?P:S[path];cons
  try{await db.doc(path+'/'+id).delete()}catch(e){toast('削除できませんでした')}}
 
 // ---------- Google Calendar (each person's own, through their claude.ai connector) ----------
-const GS='Google Calendar';let gcNs=null,gcBusy=false,gcTimer=0,gcErr=null,gcLast=0;
+// the personal Google account's connector is preferred; anyone without it uses their usual one
+const GS_DEF='Google Calendar',GS_PERS='Google Calendar a3d71531';let GS=GS_DEF;let gcNs=null,gcBusy=false,gcTimer=0,gcErr=null,gcLast=0;
 const gcDoc=()=>P.gcal||{};const gcOn=()=>!!gcDoc().on;
 const lt=d=>`${ymd(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}:00`;
 function gcTime(date,time){if(time){const st=new Date(date+'T'+time+':00'),en=new Date(st.getTime()+3600e3);return{startTime:lt(st),endTime:lt(en)}}
@@ -736,8 +737,9 @@ function gcId(r){const seen=new Set();let found=null;
  walk(r?.payload);if(!found)for(const c of r?.content||[])if(c.type==='text')try{walk(JSON.parse(c.text))}catch(_){const m=String(c.text).match(/"?(?:eventId|id)"?\s*[:=]\s*"?([A-Za-z0-9_]{5,})/);if(m){found=m[1];break}}
  return found}
 const AMBIG=['server_unavailable','upstream_error','cancelled','response_too_large'],STOP=['needs_reauth','server_not_connected','selection_required','not_in_manifest','blocked_by_policy','approval_required','consent_required','not_granted','capability_disabled','capability_removed','held_export','user_changed'];
-async function gcSave(map,on=gcOn(),cal=gcDoc().cal||null){const d={k:'gcal',on,map,cal,at:Date.now()};P.gcal=d;await put(priv(),'gcal',d)}
+async function gcSave(map,on=gcOn(),cal=gcDoc().cal||null){const d={k:'gcal',on,map,cal,acct:GS,at:Date.now()};P.gcal=d;await put(priv(),'gcal',d)}
 async function gcSync(manual){if(!gcNs||!db||gcBusy||!gcOn()||!['cal','tasks','priv'].every(k=>loaded.has(k)))return;gcBusy=true;gcErr=null;gcUI();
+ if((gcDoc().acct||GS_DEF)!==GS){await gcSave({},gcOn(),null)} // switched account: start fresh there (nothing is deleted in the old one)
  const want=gcWant(),map=JSON.parse(JSON.stringify(gcDoc().map||{})),cid=gcDoc().cal?.id||'';let dirty=false;
  const call=(t,i,c=cid)=>gcNs.callTool(GS,t,{...i,...(c?{calendarId:c}:{}),notificationLevel:'NONE'});
  try{
@@ -776,7 +778,7 @@ const GCMSG={server_not_connected:'Googleカレンダーがつながっていま
  consent_required:'このアプリがGoogleカレンダーを使うことが許可されていません。「もう一度送る」を押すと確認が出ます。',
  blocked_by_policy:'Googleカレンダーへの書き込みは、この環境では使えません。',
  held_export:'この画面からはGoogleカレンダーを使えません。'};
-function gcUI(){$('gcCalF').hidden=!gcOn();$('gcCalName').textContent=gcDoc().cal?.name||'メインのカレンダー';const on=gcOn(),map=gcDoc().map||{},n=Object.values(map).filter(x=>x.gid||!x.unsure).length,uns=Object.values(map).filter(x=>x.unsure).length;
+function gcUI(){$('gcCalF').hidden=!gcOn();$('gcCalName').textContent=((gcDoc().acct||GS_DEF)===GS&&gcDoc().cal?.name)||'メインのカレンダー';const on=gcOn(),map=gcDoc().map||{},n=Object.values(map).filter(x=>x.gid||!x.unsure).length,uns=Object.values(map).filter(x=>x.unsure).length;
  $('gcBtn').textContent=on?'止める':'つなぐ';$('gcBtn').disabled=!gcNs&&!on;
  let t='';if(!gcNs)t=db?'この画面ではGoogleカレンダーにつなげません。claude.aiで開いてください。':'claude.aiで開くと使えます。';
  else if(!on)t='';else if(gcBusy)t='反映しています…';
@@ -1690,7 +1692,7 @@ addEventListener('hashchange',route);route();render();
 (async()=>{
  const timer=setTimeout(()=>{if(!db)$('offline').hidden=false},10000);
  let u=null;
- window.claude?.use?.('mcp')?.then?.(n=>{gcNs=n;gcUI();gcSoon()},()=>{gcNs=null;gcUI()});
+ window.claude?.use?.('mcp')?.then?.(async n=>{if(n){try{await n.callTool(GS_PERS,'list_calendars',{pageSize:1},{cache:false});GS=GS_PERS}catch(e){GS=GS_DEF}}gcNs=n;gcUI();gcSoon()},()=>{gcNs=null;gcUI()});
  window.claude?.use?.('dictation')?.then?.(d=>{if(!d)return;const b=$('micBtn');b.hidden=false;let base='',live=false;
   // after sending, the mic stops and any late words are dropped, so the box stays empty
   window.__micReset=()=>{live=false;base='';if(b.classList.contains('on'))d.stop().catch(()=>{});b.classList.remove('on')};
