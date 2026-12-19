@@ -234,6 +234,8 @@ section[data-v=chat].on{display:flex;flex-direction:column;gap:10px;min-height:c
 .hints button{flex:none;border:1px solid var(--line);background:transparent;border-radius:99px;padding:7px 14px;font-size:12.5px;min-height:38px;color:var(--mute)}
 .composer{position:sticky;bottom:calc(var(--tab) + env(safe-area-inset-bottom) + 20px);display:flex;gap:8px;align-items:flex-end;background:var(--sheet);border:1px solid var(--line);border-radius:26px;padding:5px 5px 5px 16px}
 .composer textarea{border:0;padding:10px 0;min-height:44px;max-height:120px}
+.send.mic{background:transparent;color:var(--hi);border:1px solid var(--line)}.send.mic.on{background:var(--over,#ff6b6b);color:#000;border-color:transparent;animation:micP 1.2s ease-in-out infinite}
+@keyframes micP{50%{box-shadow:0 0 0 8px rgba(255,107,107,.2)}}
 .send{width:42px;height:42px;border-radius:50%;border:0;background:var(--hi);color:var(--onhi);display:grid;place-items:center;flex:none}
 
 .banner{border:1px solid var(--hi);border-radius:16px;padding:14px 16px;display:grid;gap:10px}
@@ -247,6 +249,12 @@ section[data-v=chat].on{display:flex;flex-direction:column;gap:10px;min-height:c
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+ <symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+ <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+ <symbol id="i-gift" viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11" rx="1"/><path d="M3 9h18M12 9v11M12 9c-2-4-6-4-6-1.5S10 9 12 9zm0 0c2-4 6-4 6-1.5S14 9 12 9z"/></symbol>
+ <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></symbol>
+ <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></symbol>
+ <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
  <symbol id="i-piggy" viewBox="0 0 24 24"><path d="M5 11a7 6 0 0 1 12.5-3.5L20 7v4l1 1v3h-2l-1.5 2.5V20h-3v-2h-4v2h-3v-3A6 6 0 0 1 5 11z"/><path d="M3 10.5c0 1.5 1 2.5 2 2.5M10 7.5h3"/></symbol>
  <symbol id="i-yen" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M9 9l3 3.5L15 9M12 12.5V16M9.5 13h5"/></symbol>
  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
@@ -300,6 +308,7 @@ section[data-v=chat].on{display:flex;flex-direction:column;gap:10px;min-height:c
  <div class="msgs" id="chatLog" aria-live="polite"></div>
  <div class="hints" id="hints"></div>
  <form class="composer" id="chatForm">
+  <button type="button" class="send mic" id="micBtn" hidden aria-label="声で入力"><svg><use href="#i-mic"/></svg></button>
   <textarea id="chatIn" rows="1" placeholder="話しかけるように書いてください"></textarea>
   <button class="send" id="chatSend" aria-label="送る"><svg><use href="#i-send"/></svg></button>
  </form>
@@ -327,6 +336,7 @@ section[data-v=chat].on{display:flex;flex-direction:column;gap:10px;min-height:c
   <div class="card"><h3>カテゴリ別</h3><div class="list" id="mCats"></div></div>
   <div class="card"><div class="row"><h3 class="sp" style="margin:0">明細</h3><button class="btn sm" data-open="tx">＋ 記録</button></div><div id="mList"></div></div>
   <div class="card"><h3>精算の記録</h3><div class="list" id="mSettleLog"></div></div>
+  <div class="row" style="gap:10px"><button type="button" class="btn ghost sp" id="revBtn"><svg style="width:18px;height:18px;vertical-align:-3px;margin-inline-end:6px"><use href="#i-spark"/></svg>この月の振り返り</button><button type="button" class="btn ghost sp" id="csvBtn"><svg style="width:18px;height:18px;vertical-align:-3px;margin-inline-end:6px"><use href="#i-down"/></svg>書き出す</button></div>
  </div>
  <div id="mMePane" hidden style="display:grid;gap:12px">
   <div class="card">
@@ -339,12 +349,13 @@ section[data-v=chat].on{display:flex;flex-direction:column;gap:10px;min-height:c
   <div class="card"><div class="row"><h3 class="sp" style="margin:0">自分の固定費・積立</h3><button class="btn sm" data-open="fixed">＋ 追加</button></div><div class="list" id="mFixedMe"></div></div>
   <div class="card"><h3>カテゴリ別</h3><div class="list" id="mCatsMe"></div></div>
   <div class="card"><div class="row"><h3 class="sp" style="margin:0">明細</h3><button class="btn sm" data-open="tx">＋ 記録</button></div><div id="mListMe"></div></div>
+  <button type="button" class="btn ghost w" id="csvBtnMe"><svg style="width:18px;height:18px;vertical-align:-3px;margin-inline-end:6px"><use href="#i-down"/></svg>自分の家計簿を書き出す</button>
  </div>
 </section>
 
 <!-- TASKS -->
 <section data-v="tasks">
- <div class="seg" id="tSeg"><button type="button" data-v="shop" aria-pressed="true">買い物</button><button type="button" data-v="todo" aria-pressed="false">タスク</button></div>
+ <div class="seg" id="tSeg"><button type="button" data-v="shop" aria-pressed="true">買い物</button><button type="button" data-v="todo" aria-pressed="false">タスク</button><button type="button" data-v="idea" aria-pressed="false">行きたい</button></div>
  <div id="shopPane" style="display:grid;gap:14px">
   <form class="card row" id="shopForm" style="padding:8px 8px 8px 12px"><input id="shopIn" placeholder="買うものを追加（例：牛乳 卵とパン）" style="background:transparent;padding:8px 4px"><button class="btn sm">追加</button></form>
   <div class="card"><div class="list" id="shopList"></div></div>
@@ -353,6 +364,11 @@ section[data-v=chat].on{display:flex;flex-direction:column;gap:10px;min-height:c
   <button class="btn w" data-open="task">＋ タスクを追加</button>
   <div class="card"><div class="list" id="taskList"></div></div>
   <div class="card"><h3>今月やったこと</h3><div class="list" id="taskStats"></div></div>
+ </div>
+ <div id="ideaPane" hidden style="display:grid;gap:14px">
+  <form class="card row" id="ideaForm" style="padding:8px 8px 8px 12px"><input id="ideaIn" maxlength="60" placeholder="行きたい場所・やりたいこと" style="background:transparent;padding:8px 4px"><button class="btn sm">追加</button></form>
+  <div class="card"><div class="list" id="ideaList"></div></div>
+  <div class="card"><h3>行った・やった</h3><div class="list" id="ideaDone"></div></div>
  </div>
 </section>
 
@@ -366,6 +382,10 @@ section[data-v=chat].on{display:flex;flex-direction:column;gap:10px;min-height:c
  <div class="card"><div class="row"><h3 class="sp" style="margin:0" id="dayT"></h3><button class="btn sm" id="addOnDay">＋ 追加</button></div><div class="list" id="dayList"></div></div>
  <div class="row"><h3 class="sp lbl" style="margin:10px 0 0;font-weight:500">記念日の準備</h3></div>
  <div id="evList" style="display:grid;gap:10px"></div>
+ <div class="card"><div class="row"><h3 class="sp" style="margin:0">ほしいものメモ<svg style="width:12px;height:12px;margin-inline-start:6px;vertical-align:-1px"><use href="#i-lock"/></svg></h3></div>
+  <p class="sub" style="margin:6px 0 10px">相手が「ほしい」「行きたい」と言っていたものを、自分だけに残せます。</p>
+  <form class="row" id="wishForm" style="gap:8px"><input id="wishIn" maxlength="80" placeholder="例：白いマグカップ（12月に言ってた）" class="sp"><button class="btn sm">残す</button></form>
+  <div class="list" id="wishList" style="margin-top:6px"></div></div>
  <button class="btn ghost w" id="icsBtn">スマホのカレンダーに通知を入れる</button>
 </section>
 
@@ -423,6 +443,7 @@ section[data-v=chat].on{display:flex;flex-direction:column;gap:10px;min-height:c
  <div class="grab"></div>
  <div class="act">
   <button data-go="chat"><span class="ic"><svg><use href="#i-chat"/></svg></span><span>チャットで登録<small>話し言葉で書くと、AIが登録内容を提案します</small></span></button>
+  <button data-go="receipt" hidden><span class="ic"><svg><use href="#i-cam"/></svg></span><span>レシートを撮る<small>写真から金額・お店・カテゴリを読み取ります</small></span></button>
   <button data-go="tx"><span class="ic"><svg><use href="#i-yen"/></svg></span><span>支出・収入を記録</span></button>
   <button data-go="shop"><span class="ic s"><svg><use href="#i-cart"/></svg></span><span>買い物リストに追加</span></button>
   <button data-go="task"><span class="ic s"><svg><use href="#i-list"/></svg></span><span>タスク</span></button>
@@ -434,6 +455,8 @@ section[data-v=chat].on{display:flex;flex-direction:column;gap:10px;min-height:c
 <dialog class="sheet" id="shTx">
  <div class="grab"></div>
  <form id="txForm">
+  <button type="button" class="btn ghost" id="rcBtn" hidden style="width:100%"><svg style="width:18px;height:18px;vertical-align:-3px;margin-inline-end:6px"><use href="#i-cam"/></svg>レシートから読み取る</button>
+  <input type="file" id="rcFile" accept="image/*" capture="environment" hidden>
   <div class="seg" id="txType"><button type="button" data-v="out" aria-pressed="true">支出</button><button type="button" data-v="in" aria-pressed="false">収入</button></div>
   <label class="amtIn"><span>¥</span><input type="number" id="txAmt" inputmode="numeric" min="1" step="1" placeholder="0" aria-label="金額" required></label>
   <div class="field"><span class="lbl">カテゴリ</span><div class="chips" id="txCat"></div></div>
@@ -443,6 +466,15 @@ section[data-v=chat].on{display:flex;flex-direction:column;gap:10px;min-height:c
   <div class="field"><span class="lbl">メモ</span><input id="txMemo" placeholder="スーパー、電気代 など"></div>
   <button class="btn w">記録する</button>
  </form>
+</dialog>
+
+<!-- review sheet -->
+<dialog class="sheet" id="shRev">
+ <div class="grab"></div>
+ <h2 id="revT">ふたりの振り返り</h2>
+ <div id="revBody" style="white-space:pre-wrap;line-height:1.8;font-size:15px"></div>
+ <p class="sub" style="margin-top:12px">二人で見られる内容だけをもとに、AIがまとめています。どちらの味方もしません。</p>
+ <button type="button" class="btn ghost w" id="revClose" style="margin-top:10px">閉じる</button>
 </dialog>
 
 <!-- savings sheet -->
@@ -572,7 +604,7 @@ const setSeg=(el,v)=>{for(const x of el.children)x.setAttribute('aria-pressed',x
 
 // ---------- state ----------
 let db=null,me=null,ai=null,dl=null;
-const S={cfg:{budget:0,cats:DEF_CATS},members:{},tx:{},tasks:{},cal:{},fixed:{},settle:{},save:{}};
+const S={cfg:{budget:0,cats:DEF_CATS},members:{},tx:{},tasks:{},cal:{},fixed:{},settle:{},save:{},ideas:{}};
 let P={};
 const priv=()=>'data/users/'+me;
 const partner=()=>Object.keys(S.members).find(i=>i!==me)||null;
@@ -824,11 +856,18 @@ function renderTasks(){
  const todo=openTasks('todo').sort((a,b)=>(a.due||'9')<(b.due||'9')?-1:1);
  $('taskList').innerHTML=todo.length?todo.map(t=>{const late=t.due&&daysTo(t.due)<0,c=colOf(t.who);
   return`<div class="it" data-id="${esc(t.id)}"><button class="chk" data-done aria-label="完了"><svg><use href="#i-check"/></svg></button><div class="main"><span class="ttl">${esc(t.title)}</span><span class="sub"><span class="who" style="--pc:${c}">担当：${esc(nm(t.who))}</span>${t.due?`・<span style="${late?'color:var(--over);font-weight:500':''}">${esc(md(t.due))}まで</span>`:''}${t.rep&&t.rep!=='none'?`・${t.rep==='weekly'?'毎週':'毎月'}`:''}</span></div><button class="ib" data-tdel aria-label="削除"><svg style="width:18px;height:18px;color:var(--mute)"><use href="#i-x"/></svg></button></div>`}).join(''):'<div class="empty">タスクはありません</div>';
+ const ideas=Object.entries(S.ideas).sort((a,b)=>(b[1].at||0)-(a[1].at||0)),row=([id,x],done)=>`<div class="it" data-idea="${esc(id)}"><button class="chk ${done?'on':''}" data-ido aria-label="${done?'まだ':'行った'}"><svg><use href="#i-check"/></svg></button><div class="main"><span class="ttl">${esc(x.title)}</span><span class="sub">${esc(nm(x.by))}が追加${done&&x.doneAt?'・'+esc(md(ymd(new Date(x.doneAt)))):''}</span></div><button class="ib" data-idel aria-label="削除"><svg style="width:18px;height:18px;color:var(--mute)"><use href="#i-x"/></svg></button></div>`;
+ $('ideaList').innerHTML=ideas.filter(([,x])=>!x.done).map(x=>row(x,0)).join('')||'<div class="empty">—</div>';
+ $('ideaDone').innerHTML=ideas.filter(([,x])=>x.done).slice(0,20).map(x=>row(x,1)).join('')||'<div class="empty">—</div>';
  const m=today().slice(0,7),cnt={};
  for(const t of Object.values(S.tasks))if(t.status==='done'&&t.doneBy&&ymd(new Date(t.doneAt||0)).startsWith(m))cnt[t.doneBy]=(cnt[t.doneBy]||0)+1;
  const max=Math.max(1,...Object.values(cnt));
  $('taskStats').innerHTML=Object.keys(S.members).map(i=>`<div class="it" style="display:grid;gap:6px;min-height:0;padding:10px 0"><div class="row"><span class="ttl sp">${esc(nm(i))}</span><span class="amt">${cnt[i]||0}件</span></div><div class="bar2"><i style="width:${(cnt[i]||0)/max*100}%"></i></div></div>`).join('')||'<div class="empty">まだ記録がありません</div>';
 }
+function addIdea(t){t=String(t||'').trim().slice(0,60);if(!t)return false;put('ideas',uid(),{title:t,by:me,at:Date.now(),done:false});return true}
+$('ideaForm').addEventListener('submit',e=>{e.preventDefault();if(addIdea($('ideaIn').value)){$('ideaIn').value='';vib()}});
+$('ideaPane').addEventListener('click',e=>{const it=e.target.closest('[data-idea]');if(!it)return;const id=it.dataset.idea,x=S.ideas[id];if(!x)return;
+ if(e.target.closest('[data-ido]')){vib();put('ideas',id,{...x,done:!x.done,doneAt:x.done?null:Date.now()})}else if(e.target.closest('[data-idel]'))del('ideas',id)});
 // ---------- Japanese public holidays ----------
 const HOL={};
 function holidays(y){if(HOL[y])return HOL[y];const h={},p2=n=>String(n).padStart(2,'0'),k=(m,d)=>`${y}-${p2(m)}-${p2(d)}`;
@@ -856,7 +895,13 @@ function dayItems(day){
  out.sort((a,b)=>(a.type==='ev'?0:1)-(b.type==='ev'?0:1)||(a.tm||'').localeCompare(b.tm||''));
  return out;
 }
-function renderCal(){
+function renderWish(){const l=Object.entries(P).filter(([,v])=>v.k==='wish').sort((a,b)=>(a[1].done-b[1].done)||(b[1].at||0)-(a[1].at||0));
+ $('wishList').innerHTML=l.map(([id,x])=>`<div class="it ${x.done?'done':''}" data-wish="${esc(id)}"><button class="chk ${x.done?'on':''}" data-wdo aria-label="${x.done?'まだ':'贈った'}"><svg><use href="#i-check"/></svg></button><div class="main"><span class="ttl">${esc(x.text)}</span><span class="sub">${esc(md(ymd(new Date(x.at||0))))}にメモ${x.done?'・贈った':''}</span></div><button class="ib" data-wdel aria-label="削除"><svg style="width:18px;height:18px;color:var(--mute)"><use href="#i-x"/></svg></button></div>`).join('')||'<div class="empty">—</div>'}
+function addWish(t){t=String(t||'').trim().slice(0,80);if(!t)return false;put(priv(),uid(),{k:'wish',text:t,done:false,at:Date.now()});return true}
+$('wishForm').addEventListener('submit',e=>{e.preventDefault();if(addWish($('wishIn').value)){$('wishIn').value='';vib()}});
+$('wishList').addEventListener('click',e=>{const it=e.target.closest('[data-wish]');if(!it)return;const id=it.dataset.wish,x=P[id];if(!x)return;
+ if(e.target.closest('[data-wdo]'))put(priv(),id,{...x,done:!x.done});else if(e.target.closest('[data-wdel]'))del(priv(),id)});
+function renderCal(){renderWish();
  const[y,m]=cm.split('-').map(Number);$('cMonth').textContent=`${y}年${m}月`;
  const first=new Date(y,m-1,1),start=new Date(y,m-1,1-first.getDay());
  let h=[...WD].map((w,i)=>`<div class="h ${i===0?'sun':i===6?'sat':''}">${w}</div>`).join('');
@@ -882,13 +927,14 @@ function renderCal(){
 }
 
 // ---------- sheets ----------
-const sheets=['shAct','shTx','shTask','shBuy','shEv','shFixed','shSave'];
+const sheets=['shAct','shTx','shTask','shBuy','shEv','shFixed','shSave','shRev'];
 function openSheet(id){for(const s of sheets)if(s!==id&&$(s).open)$(s).close();$(id).showModal()}
 for(const s of sheets)$(s).addEventListener('click',e=>{if(e.target===$(s))$(s).close()});
 $('fab').onclick=()=>{vib();openSheet('shAct')};
 $('shAct').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const g=b.dataset.go;$('shAct').close();
  if(g==='chat')dive()
  else if(g==='shop'){location.hash='tasks';setTab('shop');setTimeout(()=>$('shopIn').focus(),50)}
+ else if(g==='receipt'){openTx();$('rcFile').click()}
  else openForm(g)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)openForm(b.dataset.open)});
 function openForm(g){if(g==='save')openSave();else if(g==='fixed')openFx();else if(g==='tx')openTx();else if(g==='task')openTask();else if(g==='ev')openEv(null,sel)}
@@ -943,6 +989,35 @@ function saveSaving(o,scope){const a=Math.round(Math.abs(+o.amt))||0;if(!a)retur
 $('svForm').addEventListener('submit',e=>{e.preventDefault();if(saveSaving({type:sv.type,amt:$('svAmt').value,who:sv.who,date:$('svDate').value,memo:$('svMemo').value.trim()},svScope)){$('shSave').close();toast('記録しました')}});
 document.addEventListener('click',e=>{const it=e.target.closest('[data-fx]');if(it)openFx(it.dataset.fx)});
 let mTab='both';seg($('mSeg'),v=>{mTab=v;renderMoney()});
+// monthly look back: only data both can see, nobody's side taken
+$('revClose').onclick=()=>$('shRev').close();
+$('revBtn').onclick=async()=>{if(!ai){toast('AIはclaude.aiで開くと使えます');return}const[y,m]=mon.split('-');
+ $('revT').textContent=`${y}年${+m}月のふたりの振り返り`;$('revBody').textContent='まとめています…';openSheet('shRev');
+ const s=sums(mon),b=+S.cfg.budget||0,done={};for(const t of Object.values(S.tasks))if(t.status==='done'&&t.doneBy&&ymd(new Date(t.doneAt||0)).startsWith(mon))done[nm(t.doneBy)]=(done[nm(t.doneBy)]||0)+1;
+ const prev=(()=>{const d=new Date(+y,+m-2,1);return ymd(d).slice(0,7)})(),ps=sums(prev);
+ const sv=Object.values(S.save).filter(x=>String(x.date).startsWith(mon)).reduce((a,x)=>a+(+x.amt||0),0);
+ const ann=upcoming().slice(0,3).map(e=>`${e.title}（${md(e.next)}）`);
+ const ideas=Object.values(S.ideas).filter(x=>!x.done).slice(0,5).map(x=>x.title);
+ const data={月:`${y}年${+m}月`,二人の分の支出:s.out,前の月の二人の分の支出:ps.out,予算:b||'未設定',カテゴリ別:s.byCat,二人の貯金に入れた額:sv,立替の精算:partner()?settleTxt(settle()):'なし',やった家事の数:done,残っているタスク:openTasks('todo').length,次の記念日:ann,行きたいリスト:ideas};
+ try{const r=await ai(`あなたはカップルの共有アプリの振り返り係です。次の1か月分のデータを見て、二人に向けた短い振り返りを日本語で書いてください。
+・どちらかの味方をしない。責めない。数字は事実として伝える。
+・構成：「よかったこと」「気をつけたいこと」「来月やってみること」の3つの見出しに、それぞれ1〜2行。見出しは【】で囲む。
+・最後に、次の記念日や行きたいリストから、二人で話すきっかけになる一言を添える。
+・全体で250字以内。マークダウンの記号（#や*）は使わない。
+
+データ：${JSON.stringify(data)}`,{cache:false});$('revBody').textContent=String(r?.text||'').trim()||'まとめられませんでした。'}
+ catch(e){$('revBody').textContent=e?.code==='rate_limited'?'混み合っています。少し待ってからもう一度押してください。':e?.code==='not_granted'?'AIを使う許可がありません。':'まとめられませんでした。もう一度押してください。'}};
+// export: shared book (and, from the me tab, my own) as CSV
+const csvq=v=>{const t=String(v??'');return/[",\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t};
+async function exportCsv(mine){const rows=[['日付','種類','金額','カテゴリ','メモ',...(mine?[]:['払った人','誰の分','精算'])]];
+ const l=allTx().filter(t=>mine?t._p:!t._p).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+ for(const t of l)rows.push([t.date,t.type==='in'?'収入':'支出',t.amt,t.cat,t.memo,...(mine?[]:[nm(t.payer),t.for==='both'?'二人':nm(t.for),t.settled?'済':''])]);
+ const sv=mine?Object.values(P).filter(v=>v.k==='save'):Object.values(S.save);
+ if(sv.length){rows.push([]);rows.push(['日付','貯金','金額','メモ',...(mine?[]:['入れた人'])]);for(const x of sv.sort((a,b)=>a.date<b.date?-1:1))rows.push([x.date,x.amt<0?'出金':'入金',Math.abs(x.amt),x.memo,...(mine?[]:[nm(x.who)])])}
+ const data='\ufeff'+rows.map(r=>r.map(csvq).join(',')).join('\r\n'),name=`futari-${mine?'jibun':'futari'}-${today()}.csv`;
+ try{if(dl){await dl.save({filename:name,data});toast('書き出しました');return}}catch(e){if(e?.code==='cancelled')return}
+ try{await navigator.clipboard.writeText(data);toast('表のデータをコピーしました')}catch(e){toast('書き出せませんでした')}}
+$('csvBtn').onclick=()=>exportCsv(false);$('csvBtnMe').onclick=()=>exportCsv(true);
 
 // tx sheet
 let tx={};
@@ -953,9 +1028,26 @@ function openTx(){
  chips($('txPayer'),[[me,nm(me)],...(p?[[p,nm(p)]]:[])],me,v=>tx.payer=v);
  const forNote=()=>$('txForNote').textContent=tx.for===me&&tx.payer===me?'自分だけが見える場所に保存します':'';
  tx.for=mTab==='me'&&location.hash==='#money'?me:'both';chips($('txFor'),[['both','二人の分'],[me,'自分の分'],...(p?[[p,nm(p)+'の分']]:[])],tx.for,v=>{tx.for=v;forNote()});forNote();
- openSheet('shTx');setTimeout(()=>$('txAmt').focus(),80);
+ $('rcBtn').hidden=!canImg;openSheet('shTx');setTimeout(()=>$('txAmt').focus(),80);
 }
 seg($('txType'),v=>tx.type=v);
+// receipt photo -> the expense form, filled in for a check before saving
+let canImg=false;
+async function rcShrink(file){const url=URL.createObjectURL(file);try{const im=await new Promise((ok,ng)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ng;i.src=url});
+ const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+ return await new Promise(ok=>c.toBlob(b=>ok(b||file),'image/jpeg',.85))}catch(_){return file}finally{URL.revokeObjectURL(url)}}
+$('rcBtn').onclick=()=>$('rcFile').click();
+$('rcFile').onchange=async()=>{const f=$('rcFile').files[0];$('rcFile').value='';if(!f||!ai)return;
+ if(!$('shTx').open)openTx();const b=$('rcBtn');b.disabled=true;const old=b.innerHTML;b.textContent='読み取っています…';
+ try{const img=await rcShrink(f);
+  const r=await ai.json(`レシートの写真から、家計簿に記録する内容を読み取ってください。次のJSONだけを返す：{"date":"YYYY-MM-DD または空","amount":合計金額の整数,"store":"お店の名前（短く）","cat":"次から1つ：${S.cfg.cats.map(c=>c[0]).join('、')}"}
+今日は ${today()}。年が書かれていなければ今日に近い日付にする。読み取れない項目は空にする。`,{images:[img],cache:false});
+  const amt=Math.round(+r?.amount)||0;if(!amt){toast('金額を読み取れませんでした');return}
+  $('txAmt').value=amt;if(r.store)$('txMemo').value=String(r.store).slice(0,40);if(/^\d{4}-\d\d-\d\d$/.test(r.date||''))$('txDate').value=r.date;
+  const cat=S.cfg.cats.find(c=>c[0]===r.cat)?.[0];if(cat){tx.cat=cat;setSeg($('txCat'),cat)}
+  toast('読み取りました。内容を確かめて「記録する」を押してください');vib()}
+ catch(e){toast(e?.code==='rate_limited'?'混み合っています。少し待ってからもう一度':e?.code==='not_granted'?'AIを使う許可がありません':'読み取れませんでした。もう一度撮るか、手で入れてください')}
+ finally{b.disabled=false;b.innerHTML=old}};
 $('txForm').addEventListener('submit',e=>{e.preventDefault();
  if(saveTx({...tx,date:$('txDate').value,amt:$('txAmt').value,memo:$('txMemo').value.trim()})){vib();$('shTx').close();toast('記録しました')}});
 
@@ -983,7 +1075,7 @@ $('settleBtn').onclick=async()=>{const bal=settle(),p=partner();if(!p||Math.abs(
  await put('settle',uid(),{date:today(),amt:Math.round(Math.abs(bal)),from:bal>0?p:me,to:bal>0?me:p,n:ids.length,by:me,at:Date.now()});toast('精算を記録しました')};
 
 // ---------- UI: tasks ----------
-const setTab=v=>{setSeg($('tSeg'),v);$('shopPane').hidden=v!=='shop';$('todoPane').hidden=v!=='todo'};
+const setTab=v=>{setSeg($('tSeg'),v);$('shopPane').hidden=v!=='shop';$('todoPane').hidden=v!=='todo';$('ideaPane').hidden=v!=='idea'};
 seg($('tSeg'),setTab);
 // split what to buy: spaces, punctuation and line breaks right away; joined words like 「卵とパン」 are split by the AI when it is available
 const splitLocal=t=>t.split(/[\s　、,，。・\/／;；]+|(?:\s*(?:and|&|＆|＋|\+)\s*)/).map(x=>x.trim()).filter(Boolean);
@@ -1087,6 +1179,8 @@ function describe(p){switch(p.type){
  case'saving':return`${p.scope==='me'?'自分の貯金':'二人の貯金'}　${p.direction==='out'?'出金':'入金'} ${yen(p.amount)}\n${p.date?md(p.date):''}${p.scope==='me'?'':'・'+nm(who(p.who||'me'))}${p.memo?'・'+p.memo:''}`;
  case'budget':return`設定：二人の分の月の予算\n${+p.amount?yen(+p.amount):'予算なし'}`;
  case'category':return p.remove?`設定：カテゴリ「${p.name}」を削除`:`設定：カテゴリ「${p.name}」\n月の予算 ${+p.budget?yen(+p.budget):'なし'}`;
+ case'wish':return`ほしいものメモ（自分だけ）\n${p.text}`;
+ case'idea':return`行きたい・やりたいリスト\n${p.title}`;
  case'nick':return`設定：${nm(me)}の呼び名\n${p.name}`;
  default:return'（不明な内容）'}}
 function apply(p){const pt=partner();
@@ -1105,6 +1199,8 @@ function apply(p){const pt=partner();
    if(p.remove){if(i<0||cfg.cats.length<2)return false;cfg.cats.splice(i,1)}
    else{const a=Math.max(0,Math.round(+p.budget||0));if(i<0)cfg.cats.push([n,a]);else cfg.cats[i][1]=a}}
   saveCfg(cfg);render();return true}
+ if(p.type==='wish')return addWish(p.text);
+ if(p.type==='idea')return addIdea(p.title);
  if(p.type==='nick'){const n=String(p.name||'').trim().slice(0,20);if(!n)return false;put('members',me,{nick:n,at:Date.now()});return true}
  return false}
 function prompt(text){const d=new Date();
@@ -1129,6 +1225,8 @@ actions の要素は次のいずれか:
 - {"type":"budget","amount":整数}  … 二人の分の月の予算を変える（「予算を15万に」）。0 で予算なし
 - {"type":"category","name":"カテゴリ名","budget":整数,"remove":false}  … カテゴリの追加・カテゴリごとの予算の変更。消すときは remove=true
 - {"type":"nick","name":"呼び名"}  … ユーザー本人の呼び名を変える
+- {"type":"wish","text":"内容"}  … 相手がほしい・行きたいと言っていたもののメモ（ユーザー本人だけに見える。「優衣が〜ほしいって言ってた」）
+- {"type":"idea","title":"内容"}  … 二人で行きたい場所・やりたいことのリスト（「今度〜行きたいね」）
 設定について質問されたら（「予算いくら？」「カテゴリは？」）、上の現在の設定を見て reply で答え、actions は空にする。
 ルール: 「二人の分」「生活費」「食材」は for=both。「自分の」「個人的に」は for=me。払った人が書かれていなければ payer=me。
 「昨日」「明日」「来週金曜」などは今日から計算する。金額の「千円」「1.2万」は整数に直す。
@@ -1408,15 +1506,21 @@ addEventListener('hashchange',route);route();render();
  const timer=setTimeout(()=>{if(!db)$('offline').hidden=false},10000);
  let u=null;
  window.claude?.use?.('mcp')?.then?.(n=>{gcNs=n;gcUI();gcSoon()},()=>{gcNs=null;gcUI()});
+ window.claude?.use?.('dictation')?.then?.(d=>{if(!d)return;const b=$('micBtn');b.hidden=false;let base='';
+  d.onPartial?.(({text})=>{$('chatIn').value=base+text;grow()});d.onFinal?.(({text})=>{base+=text;$('chatIn').value=base;grow()});
+  d.onState?.(({state})=>b.classList.toggle('on',state==='listening'));
+  b.onclick=()=>{if(b.classList.contains('on')){d.stop().catch(()=>{});return}base=$('chatIn').value?$('chatIn').value+' ':'';
+   d.start().catch(e=>{b.classList.remove('on');if(e?.code==='not_granted'){b.hidden=true;toast('マイクは使わない設定になっています')}})}},()=>{});
  try{[db,u,ai,dl]=await Promise.all(['db','user','sample','downloads'].map(n=>window.claude?.use?.(n)?.catch?.(()=>null)??null))}catch(e){}
  clearTimeout(timer);
+ if(ai)Promise.resolve(ai.limits?.()).then(l=>{canImg=!!l?.images;$('rcBtn').hidden=!canImg;document.querySelector('#shAct [data-go=receipt]').hidden=!canImg},()=>{});
  if(db&&u){try{me=await u.id()}catch(e){}}
  if(!db||!me){db=null;$('offline').hidden=false;return}
   const err=()=>{toast('同期エラー。再読み込みしてください')};
  const coll=(path,key)=>db.collection(path).onSnapshot(q=>{const o={};for(const x of q.docs)o[x.id]=x.data();if(key)S[key]=o;else P=o;loaded.add(key||'priv');runFixed();
   if(key==='members'){if(!q.metadata?.fromCache){$('join').hidden=!!o[me];renderJoin()}route()}render()},err);
  db.doc('config/main').onSnapshot(s=>{if(s.exists)S.cfg={...S.cfg,...s.data()};render()},err);
- coll('members','members');coll('tx','tx');coll('tasks','tasks');coll('cal','cal');coll('fixed','fixed');coll('settle','settle');coll('save','save');coll(priv(),null);
+ coll('members','members');coll('tx','tx');coll('tasks','tasks');coll('cal','cal');coll('fixed','fixed');coll('settle','settle');coll('save','save');coll('ideas','ideas');coll(priv(),null);
 })();
 }
 </script>
