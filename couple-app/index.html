@@ -483,6 +483,12 @@ section[data-v=chat].on{display:flex;flex-direction:column;gap:10px;min-height:c
   <button type="button" class="btn sm ghost" id="gcRetry" hidden style="margin-top:8px">もう一度送る</button>
  </div>
  <div class="card">
+  <h3>バックアップ</h3>
+  <p class="sub" style="margin:0 0 10px">二人で見える分と、自分だけの分をファイルに保存します。月に一度くらい保存しておくと安心です。</p>
+  <div class="row" style="gap:8px"><button type="button" class="btn sm" id="bkSave">ファイルに保存</button><button type="button" class="btn sm ghost" id="bkLoad">ファイルから戻す</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
+  <p class="sub" id="bkInfo" style="margin:8px 0 0"></p>
+ </div>
+ <div class="card">
   <h3>二人で使うには</h3>
   <ol style="padding-inline-start:1.2em;margin:0;display:grid;gap:4px">
    <li>このページの「共有」から、パートナーを編集できる権限で招待する</li>
@@ -1149,6 +1155,25 @@ async function exportCsv(mine){const rows=[['日付','種類','金額','カテ�
  try{if(dl){await dl.save({filename:name,data});toast('書き出しました');return}}catch(e){if(e?.code==='cancelled')return}
  try{await navigator.clipboard.writeText(data);toast('表のデータをコピーしました')}catch(e){toast('書き出せませんでした')}}
 $('csvBtn').onclick=()=>exportCsv(mTab==='me');
+// ---------- backup: everything I can see, as one file; restoring only writes back, it never deletes ----------
+const BK_COLS=['members','tx','tasks','cal','fixed','settle','save','ideas'];
+$('bkSave').onclick=async()=>{const out={app:'futari',v:1,at:new Date().toISOString(),by:me,shared:{config:S.cfg},mine:{}};
+ for(const c of BK_COLS)out.shared[c]=S[c]||{};for(const[id,v]of Object.entries(P))out.mine[id]=v;
+ const data=JSON.stringify(out),name=`futari-backup-${today()}.json`,n=BK_COLS.reduce((a,c)=>a+Object.keys(out.shared[c]).length,0)+Object.keys(out.mine).length;
+ try{if(dl){await dl.save({filename:name,data});toast(`${n}件を保存しました`);try{localStorage.setItem('futari-bk',today())}catch(e){}bkInfo();return}}catch(e){if(e?.code==='cancelled')return}
+ try{await navigator.clipboard.writeText(data);toast('バックアップをコピーしました')}catch(e){toast('保存できませんでした')}};
+$('bkLoad').onclick=()=>$('bkFile').click();
+$('bkFile').onchange=async()=>{const f=$('bkFile').files[0];$('bkFile').value='';if(!f)return;let b;
+ try{b=JSON.parse(await f.text())}catch(e){toast('このファイルは読めませんでした');return}
+ if(b?.app!=='futari'||!b.shared){toast('このアプリのバックアップではありません');return}
+ const jobs=[];for(const c of BK_COLS)for(const[id,v]of Object.entries(b.shared[c]||{}))if(v&&typeof v==='object')jobs.push([c,id,v]);
+ const mine=b.by===me?Object.entries(b.mine||{}):[];
+ if(!confirm(`${(b.at||'').slice(0,10)} のバックアップから ${jobs.length+mine.length}件を戻します。今あるデータは消えません（同じものは上書きされます）。続けますか？`))return;
+ let n=0;for(const[c,id,v]of jobs){try{await put(c,id,v);n++}catch(e){}}for(const[id,v]of mine){try{await put(priv(),id,v);n++}catch(e){}}
+ if(b.shared.config&&typeof b.shared.config==='object')await saveCfg(b.shared.config);
+ toast(`${n}件を戻しました`)};
+function bkInfo(){let d=null;try{d=localStorage.getItem('futari-bk')}catch(e){}$('bkInfo').textContent=d?`この端末で最後に保存した日：${md(d)}`:''}
+bkInfo();
 
 // tx sheet
 let tx={};
