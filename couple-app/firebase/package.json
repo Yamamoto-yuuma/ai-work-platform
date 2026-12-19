@@ -1,0 +1,7 @@
+{
+  "name": "futari-firebase",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node build.mjs" },
+  "devDependencies": { "firebase": "13.5.1" }
+}

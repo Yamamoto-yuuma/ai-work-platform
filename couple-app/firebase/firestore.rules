@@ -1,0 +1,34 @@
+rules_version = '2';
+// Only signed-in people with an access doc can read or write. The first person to sign in
+// becomes the owner; anyone else joins with an invite link that a member made.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function ok() { return signedIn() && exists(/databases/$(database)/documents/access/$(request.auth.uid)); }
+
+    match /meta/owner {
+      allow get: if signedIn();
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+    }
+    match /access/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow create: if signedIn() && request.auth.uid == uid && (
+        (request.resource.data.get('owner', false) == true &&
+          get(/databases/$(database)/documents/meta/owner).data.uid == request.auth.uid) ||
+        (request.resource.data.code is string &&
+          exists(/databases/$(database)/documents/invites/$(request.resource.data.code))));
+    }
+    match /invites/{code} {
+      allow create: if ok() && request.resource.data.by == request.auth.uid;
+      allow delete: if ok();
+    }
+    match /{col}/{id} {
+      allow read, write: if ok() &&
+        col in ['members', 'tx', 'tasks', 'cal', 'fixed', 'settle', 'save', 'ideas', 'config'];
+    }
+    // private notes, spending and savings: only their owner, never the partner
+    match /data/users/{uid}/{doc} {
+      allow read, write: if ok() && request.auth.uid == uid;
+    }
+  }
+}

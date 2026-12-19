@@ -1,0 +1,57 @@
+name: futari deploy (Firebase)
+
+on:
+  push:
+    branches: [claude/exciting-mccarthy-fc17x9]
+    paths: ['couple-app/**', '.github/workflows/futari-deploy.yml']
+  workflow_dispatch:
+
+concurrency: futari-deploy
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: couple-app/firebase
+    env:
+      ENABLE_AI: ${{ vars.ENABLE_AI == 'true' && 'true' || 'false' }}
+      HAS_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ready to deploy?
+        id: ready
+        run: |
+          if [ ! -f config.json ]; then echo "config.json is not set up yet; skipping"; echo "go=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ "$HAS_SA" != "true" ]; then echo "FIREBASE_SERVICE_ACCOUNT secret is missing; skipping"; echo "go=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "go=true" >> "$GITHUB_OUTPUT"
+          echo "project=$(node -p 'require("./config.json").firebaseConfig.projectId')" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v4
+        if: steps.ready.outputs.go == 'true'
+        with:
+          node-version: 22
+
+      - name: Build
+        if: steps.ready.outputs.go == 'true'
+        run: |
+          npm ci
+          node build.mjs
+          if [ "$ENABLE_AI" = "true" ]; then (cd functions && npm ci); fi
+
+      - uses: google-github-actions/auth@v2
+        if: steps.ready.outputs.go == 'true'
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+
+      - name: Deploy
+        if: steps.ready.outputs.go == 'true'
+        run: |
+          ONLY="hosting,firestore:rules"
+          if [ "$ENABLE_AI" = "true" ]; then ONLY="$ONLY,functions"; fi
+          npx --yes firebase-tools@16 deploy --only "$ONLY" --project "${{ steps.ready.outputs.project }}" --non-interactive --force
+          echo "URL: https://${{ steps.ready.outputs.project }}.web.app"
