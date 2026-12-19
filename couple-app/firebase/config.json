@@ -1,11 +1,11 @@
 {
   "firebaseConfig": {
-    "apiKey": "AIzaSyDsa7CbOfWovz_U1Yl9gpnB9b-5WviNY7o",
-    "authDomain": "futari-9dcd1.firebaseapp.com",
-    "projectId": "futari-9dcd1",
-    "storageBucket": "futari-9dcd1.firebasestorage.app",
-    "messagingSenderId": "847443838044",
-    "appId": "1:847443838044:web:fac5501eacff619d321299"
+    "apiKey": "AIzaSyBuBH7zJQ6yK3U8Nxr33sULACKM9jhwPuw",
+    "authDomain": "futari1223.firebaseapp.com",
+    "projectId": "futari1223",
+    "storageBucket": "futari1223.firebasestorage.app",
+    "messagingSenderId": "782780342018",
+    "appId": "1:782780342018:web:3dd3da6847b095a5e0ec1b"
   },
   "ai": "gemini",
   "geminiModel": "gemini-3.6-flash"

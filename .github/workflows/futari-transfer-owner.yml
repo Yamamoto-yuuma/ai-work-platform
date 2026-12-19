@@ -34,6 +34,4 @@ jobs:
           credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
       - run: npm ci
       - name: Transfer
-        env:
-          GCLOUD_PROJECT: futari-9dcd1
-        run: node transfer-owner.mjs ${{ inputs.apply == true && '--apply' || '' }}
+        run: GCLOUD_PROJECT=$(node -p 'require("../config.json").firebaseConfig.projectId') node transfer-owner.mjs ${{ inputs.apply == true && '--apply' || '' }}
