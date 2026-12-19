@@ -630,15 +630,14 @@ async function gcSync(manual){if(!gcNs||!db||gcBusy||!gcOn()||!['cal','tasks','p
  }finally{if(dirty)await gcSave(map);gcBusy=false;gcLast=Date.now();gcUI()}}
 // the calendars of the connected Google account, to choose where events go
 function gcCals(res){const out=[],seen=new Set();const take=o=>{const id=o.id||o.calendarId;if(typeof id!=='string'||seen.has(id))return;
-  const role=o.accessRole||o.access_role||'';if(role&&!/owner|writer/i.test(role))return;seen.add(id);out.push({id,name:String(o.summaryOverride||o.summary||o.name||o.title||id),primary:!!o.primary})};
+  const role=o.accessRole||o.access_role||'';if(role&&!/owner|writer/i.test(role))return;seen.add(id);const nm0=String(o.summaryOverride||o.summary||o.name||o.title||id);out.push({id,name:nm0,primary:!!o.primary||(nm0===id&&/@/.test(id)&&!/calendar\.google\.com$/.test(id))})};
  const walk=o=>{if(Array.isArray(o)){for(const x of o)if(x&&typeof x==='object'&&(x.id||x.calendarId)&&(x.summary||x.name||x.title||x.summaryOverride))take(x);else walk(x)}else if(o&&typeof o==='object')for(const v of Object.values(o))walk(v)};
  walk(res?.payload);for(const c of res?.content||[])if(c.type==='text')try{walk(JSON.parse(c.text))}catch(_){}
  return out}
 async function gcLoadCals(){if(!gcNs)return;$('gcCalBtn').disabled=true;$('gcCalMsg').textContent='読み込んでいます…';
  try{const r=await gcNs.callTool(GS,'list_calendars',{pageSize:250},{cache:false});const l=gcCals(r);
   if(!l.length){$('gcCalMsg').textContent='書き込めるカレンダーが見つかりませんでした。';return}
-  const cur=gcDoc().cal?.id||'';$('gcCal').innerHTML=l.map(c=>`<option value="${esc(c.primary?'':c.id)}" ${(c.primary?'':c.id)===cur?'selected':''}>${esc(c.name)}${c.primary?'（メイン）':''}</option>`).join('');
-  if(!l.some(c=>c.primary))$('gcCal').insertAdjacentHTML('afterbegin',`<option value="" ${cur?'':'selected'}>メインのカレンダー</option>`);
+  const cur=gcDoc().cal?.id||'';l.sort((a,b)=>b.primary-a.primary);$('gcCal').innerHTML=`<option value="" disabled ${l.some(c=>c.id===cur)?'':'selected'}>選んでください</option>`+l.map(c=>`<option value="${esc(c.id)}" ${c.id===cur?'selected':''}>${esc(c.primary?'メイン（'+c.name+'）':c.name)}</option>`).join('');
   $('gcCal').hidden=false;$('gcCalMsg').textContent='入れたいカレンダーを選んでください。'}
  catch(e){$('gcCalMsg').textContent=GCMSG[e?.code]||'カレンダーの一覧を読み込めませんでした。少し待ってからもう一度押してください。'}
  finally{$('gcCalBtn').disabled=false}}
@@ -663,7 +662,7 @@ $('gcBtn').onclick=async()=>{if(gcOn()){await gcSave(gcDoc().map||{},false);gcEr
  if(!gcNs)return;await gcSave(gcDoc().map||{},true);gcUI();gcSync(true)};
 $('gcRetry').onclick=()=>gcSync(true);
 $('gcCalBtn').onclick=gcLoadCals;
-$('gcCal').onchange=async()=>{const o=$('gcCal').selectedOptions[0];const cal=o.value?{id:o.value,name:o.textContent}:null;
+$('gcCal').onchange=async()=>{const o=$('gcCal').selectedOptions[0];if(!o.value)return;const cal={id:o.value,name:o.textContent};
  await gcSave(gcDoc().map||{},gcOn(),cal);$('gcCal').hidden=true;$('gcCalMsg').textContent='';toast('入れる先を変えました。これまでの分も移します');gcSync(true)};
 
 // ---------- money ----------
