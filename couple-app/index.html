@@ -56,8 +56,8 @@ section[data-v]{display:none}section[data-v].on{display:grid;gap:12px}
 @media (prefers-reduced-motion:reduce){#dialNodes a{animation:none}}
 #dialNodes a[aria-current=page]{color:var(--hi)}
 #dialNodes a[aria-current=page]::before{inset:0;border-color:var(--hi);background:radial-gradient(circle,rgba(127,246,255,.18),#000 70%);box-shadow:0 0 18px rgba(127,246,255,.45),inset 0 0 10px rgba(127,246,255,.25)}
-.dial-lbl{position:absolute;left:50%;top:58px;transform:translateX(-50%);display:grid;grid-template-columns:auto auto auto;align-items:center;justify-items:center;column-gap:10px;pointer-events:none;white-space:nowrap}
-.dial-lbl b{font-weight:500;font-size:12.5px;letter-spacing:.08em;color:var(--ink)}
+.dial-lbl{position:absolute;left:50%;top:58px;transform:translateX(-50%);display:grid;justify-items:center;pointer-events:none;white-space:nowrap}
+.dial-lbl b{font-weight:500;font-size:12.5px;letter-spacing:.08em;padding-left:.08em;color:var(--ink)}
 .dial-lbl small{grid-column:1/-1;font-family:"Chakra Petch",sans-serif;font-size:9.5px;letter-spacing:.2em;color:var(--mute);margin-top:1px}
 .chev{font-style:normal;color:var(--hi);opacity:.6;font-size:14px;line-height:1;animation:chev 2.4s ease-in-out infinite}
 .chev.l{animation-name:chevL}
