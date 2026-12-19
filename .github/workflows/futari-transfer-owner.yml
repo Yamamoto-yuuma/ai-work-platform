@@ -1,0 +1,39 @@
+name: futari transfer owner (Firebase)
+
+# Moves the app to the account that signed in last without access. A push only reports (dry run);
+# run it by hand with apply=true to do it. Logs show counts and times only, never emails or data.
+on:
+  push:
+    branches: [claude/exciting-mccarthy-fc17x9]
+    paths: ['.github/workflows/futari-transfer-owner.yml', 'couple-app/firebase/tools/**']
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: 'Really move it (otherwise only report)'
+        type: boolean
+        default: false
+
+concurrency: futari-deploy
+
+permissions:
+  contents: read
+
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: couple-app/firebase/tools
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      - run: npm ci
+      - name: Transfer
+        env:
+          GCLOUD_PROJECT: futari-9dcd1
+        run: node transfer-owner.mjs ${{ inputs.apply == true && '--apply' || '' }}
