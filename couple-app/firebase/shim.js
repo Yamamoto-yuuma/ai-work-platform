@@ -54,25 +54,28 @@ const signIn=async()=>{const p=new firebase.auth.GoogleAuthProvider();p.setCusto
   loginGate(why(e))}};
 function loginGate(msg){
  if(inApp){showGate('ふたり','LINEなどのアプリの中ではGoogleでログインできません。右上のメニューから「Safariで開く」（Androidは「ブラウザで開く」）を選んでください。','URLをコピー',
-  async()=>{try{await navigator.clipboard.writeText(location.origin+location.pathname+location.search.replace(/[?&]openExternalBrowser=1/,''))}catch(e){}});return}
+  async()=>{try{await navigator.clipboard.writeText(location.href.replace(/([?&])openExternalBrowser=1&?/,'$1').replace(/[?&]$/,''))}catch(e){}});return}
  showGate('ふたり',msg||'二人の家計・予定・記念日を、Googleアカウントでログインして使います。','Googleでログイン',signIn)}
 const signOut=()=>auth.signOut().then(()=>location.reload());
 
 // invite code from ?invite=CODE is kept across the Google redirect
 const q=new URLSearchParams(location.search);
-if(q.get('invite')){try{sessionStorage.setItem('futari-invite',q.get('invite'))}catch(e){}
- q.delete('invite');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}
-const takeInvite=()=>{try{const c=sessionStorage.getItem('futari-invite');sessionStorage.removeItem('futari-invite');return c}catch(e){return null}};
+// The invite code stays in the address bar until the partner is in, so "open in Safari" from LINE keeps it.
+const INV='futari-invite',keep=(k,v)=>{for(const st of[sessionStorage,localStorage])try{v==null?st.removeItem(k):st.setItem(k,v)}catch(e){}};
+if(q.get('invite'))keep(INV,q.get('invite'));
+const dropInviteFromUrl=()=>{const u=new URL(location.href);if(!u.searchParams.has('invite')&&!u.searchParams.has('openExternalBrowser'))return;
+ u.searchParams.delete('invite');u.searchParams.delete('openExternalBrowser');history.replaceState(null,'',u.pathname+u.search+u.hash)};
+const peekInvite=()=>{for(const st of[sessionStorage,localStorage])try{const c=st.getItem(INV);if(c)return c}catch(e){}return null};
 
 // Access: the first person to sign in owns this app; anyone else needs an invite link from a member.
 async function ensureAccess(uid){
  const ref=fs.doc('access/'+uid);
  const has=async()=>{try{return(await ref.get({source:'server'})).exists}catch(e){try{return(await ref.get()).exists}catch(_){return false}}};
  if(await has())return true;
- const code=takeInvite();
+ const code=peekInvite();
  if(code&&/^[A-Za-z0-9]{12,40}$/.test(code)){
-  try{await ref.set({code,at:Date.now()});return true}catch(e){}
-  return'bad-invite'}
+  try{await ref.set({code,at:Date.now()});keep(INV,null);return true}catch(e){}
+  keep(INV,null);return'bad-invite'}
  try{await fs.doc('meta/owner').set({uid,at:Date.now()});await ref.set({owner:true,at:Date.now()});return true}catch(e){}
  return false}
 
@@ -82,8 +85,8 @@ const ready=new Promise(res=>{
   if(!user){loginGate(redirErr?why(redirErr):null);return}
   showGate('ふたり','確認しています…');
   const ok=await ensureAccess(user.uid);
-  if(ok===true){hideGate();res(user);return}
-  showGate('ふたり',ok==='bad-invite'?'この招待リンクは使えません。パートナーに新しいリンクを作ってもらってください。':'このアプリには招待されたアカウントだけが入れます。パートナーから届いた招待リンクを開いてください。',
+  if(ok===true){keep(INV,null);dropInviteFromUrl();hideGate();res(user);return}
+  showGate('ふたり',ok==='bad-invite'?'この招待リンクは使えません。パートナーに新しいリンクを作ってもらってください。':'このアプリには招待されたアカウントだけが入れます。パートナーから届いた招待リンクを、SafariかChromeで開き直してください。',
    null,null,['別のアカウントでログイン',signOut]);});
 });
 
