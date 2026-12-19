@@ -11,6 +11,8 @@ firebase.initializeApp(C);
 const auth=firebase.auth(),fs=firebase.firestore();
 if(C.emu){auth.useEmulator('http://'+C.emu+':9099');fs.useEmulator(C.emu,8080)} // local testing only
 fs.enablePersistence({synchronizeTabs:true}).catch(()=>{});
+// App Check proves requests come from this site; Firebase AI Logic refuses Gemini calls without it.
+if(C.appCheckSiteKey&&window.__fbai&&!C.emu){try{const F=window.__fbai;F.initializeAppCheck(F.getApp(),{provider:new F.ReCaptchaV3Provider(C.appCheckSiteKey),isTokenAutoRefreshEnabled:true})}catch(e){console.warn('futari: App Check',e)}}
 
 // ---------- login / access screen ----------
 const css=`#fbGate{position:fixed;inset:0;z-index:99;background:#000;color:#d8f7fa;display:grid;place-items:center;padding:24px;font:15px/1.6 "Noto Sans JP",system-ui,sans-serif}

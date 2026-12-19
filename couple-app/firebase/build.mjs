@@ -42,7 +42,7 @@ const head = `
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ふたり">
 <script src="/vendor/firebase.js?v=${v}"></script>
-<script>window.__FB=${JSON.stringify({ ...web, ai, geminiModel: cfg.geminiModel || 'gemini-3.6-flash' })}</script>
+<script>window.__FB=${JSON.stringify({ ...web, ai, geminiModel: cfg.geminiModel || 'gemini-3.6-flash', appCheckSiteKey: cfg.appCheckSiteKey || '' })}</script>
 <script src="/shim.js?v=${v}"></script>
 `;
 if (!html.includes('</title>')) { console.error('build: no <title>'); process.exit(1); }
