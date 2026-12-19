@@ -36,8 +36,26 @@ function showGate(title,msg,btn,onBtn,alt){
  if(document.body)draw();else addEventListener('DOMContentLoaded',draw,{once:true})}
 function hideGate(){document.body?.classList.remove('fb-gate');gate?.remove();gate=null;const o=document.getElementById('offline');if(o)o.hidden=true}
 
+// In-app browsers (LINE, Instagram, Facebook…) are refused by Google sign-in. LINE can be told to open Safari/Chrome.
+const UA=navigator.userAgent||'';
+const inApp=/\bLine\/|FBAN|FBAV|Instagram|MicroMessenger|KAKAOTALK|; wv\)/i.test(UA);
+if(/\bLine\//i.test(UA)&&!/openExternalBrowser=1/.test(location.search)){
+ const u=new URL(location.href);u.searchParams.set('openExternalBrowser','1');location.replace(u.toString())}
+const why=e=>{const c=e?.code||'';return c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'?'ログインを中断しました。':
+ c==='auth/network-request-failed'?'通信できませんでした。電波を確かめてください。':
+ c==='auth/unauthorized-domain'?'このURLからのログインがまだ許可されていません。（'+c+'）':
+ 'ログインできませんでした。（'+(c||'不明なエラー')+'）'};
+// Popup first: it keeps the session in this tab (also in a home-screen app). Redirect only if popups can't open.
 const signIn=async()=>{const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
- try{await auth.signInWithRedirect(p)}catch(e){showGate('ふたり','ログインできませんでした。もう一度お試しください。','Googleでログイン',signIn)}};
+ try{await auth.signInWithPopup(p)}
+ catch(e){
+  if(e?.code==='auth/popup-blocked'||e?.code==='auth/operation-not-supported-in-this-environment'){
+   try{await auth.signInWithRedirect(p);return}catch(e2){e=e2}}
+  loginGate(why(e))}};
+function loginGate(msg){
+ if(inApp){showGate('ふたり','LINEなどのアプリの中ではGoogleでログインできません。右上のメニューから「Safariで開く」（Androidは「ブラウザで開く」）を選んでください。','URLをコピー',
+  async()=>{try{await navigator.clipboard.writeText(location.origin+location.pathname+location.search.replace(/[?&]openExternalBrowser=1/,''))}catch(e){}});return}
+ showGate('ふたり',msg||'二人の家計・予定・記念日を、Googleアカウントでログインして使います。','Googleでログイン',signIn)}
 const signOut=()=>auth.signOut().then(()=>location.reload());
 
 // invite code from ?invite=CODE is kept across the Google redirect
@@ -59,9 +77,9 @@ async function ensureAccess(uid){
  return false}
 
 const ready=new Promise(res=>{
- auth.getRedirectResult().catch(()=>{});
+ let redirErr=null;auth.getRedirectResult().catch(e=>{redirErr=e;if(!auth.currentUser)loginGate(why(e))});
  auth.onAuthStateChanged(async user=>{
-  if(!user){showGate('ふたり','二人の家計・予定・記念日を、Googleアカウントでログインして使います。','Googleでログイン',signIn);return}
+  if(!user){loginGate(redirErr?why(redirErr):null);return}
   showGate('ふたり','確認しています…');
   const ok=await ensureAccess(user.uid);
   if(ok===true){hideGate();res(user);return}
