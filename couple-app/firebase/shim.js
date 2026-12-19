@@ -116,7 +116,7 @@ function inviteCard(){
  $('fbAiTest').onclick=async()=>{const r=$('fbAiRes');
   if(!(C.ai==='gemini'||C.ai==='claude')){r.textContent='AIはオフの設定です';return}
   r.textContent='確かめています…';lastAIError=null;
-  try{const t=await makeAI()('「OK」とだけ返してください');r.textContent='つながっています（'+(C.ai==='gemini'?C.geminiModel:'Claude')+'）：'+String(t).slice(0,40)}
+  try{const t=await makeAI()('「OK」とだけ返してください');r.textContent='つながっています（'+(C.ai==='gemini'?(gemOk||C.geminiModel):'Claude')+'）：'+String(t).slice(0,40)}
   catch(e){const x=lastAIError||e;r.textContent='つながりませんでした：'+[x?.customErrorData?.status,x?.code,String(x?.message||'').slice(0,160)].filter(Boolean).join(' / ')}};
  $('fbOut').onclick=()=>{if(confirm('ログアウトしますか？'))signOut()}}
 ready.then(()=>{if(document.readyState==='loading')addEventListener('DOMContentLoaded',inviteCard,{once:true});else inviteCard()});
@@ -142,11 +142,25 @@ let gem=null,lastAIError=null;
 function gemModel(json){const F=window.__fbai;if(!F)throw err('failed','AIを読み込めませんでした');
  gem=gem||F.getAI(F.getApp(),{backend:new F.GoogleAIBackend()});
  return F.getGenerativeModel(gem,{model:C.geminiModel||'gemini-3.6-flash',systemInstruction:SYS,generationConfig:json?{responseMimeType:'application/json'}:{}})}
+// Gemini API straight from the browser with a site-restricted key (no App Check needed)
+const GEM_MODELS=()=>[...new Set([C.geminiModel||'gemini-3.6-flash','gemini-3.6-flash','gemini-3.5-flash-lite','gemini-2.5-flash'])];
+let gemOk=null;
+async function geminiRest(parts,json){
+ const body={systemInstruction:{parts:[{text:SYS}]},contents:[{role:'user',parts:parts.map(x=>typeof x==='string'?{text:x}:x)}],generationConfig:json?{responseMimeType:'application/json'}:{}};
+ let last=null;
+ for(const m of gemOk?[gemOk]:GEM_MODELS()){
+  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':C.geminiKey},body:JSON.stringify(body)}).catch(()=>null);
+  if(!r)throw Object.assign(err('network','通信できませんでした'),{customErrorData:{status:0}});
+  const d=await r.json().catch(()=>({}));
+  if(r.ok){gemOk=m;const c=d.candidates?.[0];if(!c?.content)throw err(d.promptFeedback?.blockReason?'refused':'failed','safety blocked');return(c.content.parts||[]).map(x=>x.text||'').join('')}
+  last=Object.assign(new Error(d.error?.message||('HTTP '+r.status)),{code:d.error?.status,customErrorData:{status:r.status}});
+  if(r.status!==404)break}
+ throw last}
 async function callGemini(prompt,json,opts){await ready;
  const parts=[String(prompt)];
  for(const im of(opts?.images||[]).slice(0,4))if(im instanceof Blob)parts.push({inlineData:{mimeType:/^image\/(png|gif|webp)$/.test(im.type)?im.type:'image/jpeg',data:await b64(im)}});
  let text;
- try{text=(await gemModel(json).generateContent(parts)).response.text()}
+ try{text=C.geminiKey?await geminiRest(parts,json):(await gemModel(json).generateContent(parts)).response.text()}
  catch(e){lastAIError=e;const st=e?.customErrorData?.status;
   if(st===429)throw err('rate_limited','混み合っています');
   if(st===401||st===403)throw err('not_granted','AIの設定が終わっていません');

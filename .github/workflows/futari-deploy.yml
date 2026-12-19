@@ -39,6 +39,8 @@ jobs:
 
       - name: Build
         if: steps.ready.outputs.go == 'true'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           npm ci
           node build.mjs
